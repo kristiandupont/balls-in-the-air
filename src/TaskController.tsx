@@ -1,81 +1,60 @@
 import type { Context } from "@b9g/crank";
-import {
-  DEFAULT_FREQUENCY_DAYS,
-  loadBalls,
-  saveBalls,
-  type Ball,
-} from "./storage";
-import { TaskSimulation } from "./TaskSimulation/TaskSimulation";
+import { DEFAULT_FREQUENCY_DAYS, type Ball } from "./model";
+import { loadBalls, saveBalls } from "./storage";
+import { BallArena } from "./BallArena";
 import { TaskPropertiesPanel } from "./TaskPropertiesPanel";
 
-// Controller component that manages state and interactions
-export function* TaskController(
-  this: Context,
-  { width, height }: { width: number; height: number },
-) {
+// Holds the app's balls and selection, stores changes in localStorage, and
+// renders the arena, the properties panel and the add button
+export function* TaskController(this: Context) {
   let selectedBallId: string | null = null;
   let balls: Ball[] = loadBalls();
   let isNewlyCreated = false;
 
-  const getSelectedBall = (): Ball | null => {
-    return balls.find((b) => b.id === selectedBallId) || null;
-  };
+  const getSelectedBall = (): Ball | null =>
+    balls.find((b) => b.id === selectedBallId) ?? null;
 
-  const refresh = () => {
-    // eslint-disable-next-line crank/prefer-refresh-callback
-    this.refresh();
-  };
+  // Replaces the stored balls and re-renders
+  const setBalls = (next: Ball[]) =>
+    this.refresh(() => {
+      balls = next;
+      saveBalls(balls);
+    });
 
-  // Update ball sizes periodically (every 300ms for smooth growth)
-  const updateInterval = setInterval(() => {
-    refresh();
-  }, 300);
+  // Clicking the selected ball again deselects it
+  const handleBallClick = (ball: Ball) =>
+    this.refresh(() => {
+      selectedBallId = selectedBallId === ball.id ? null : ball.id;
+      isNewlyCreated = false;
+    });
 
-  // Cleanup interval on unmount
-  this.cleanup(() => {
-    clearInterval(updateInterval);
-  });
-
-  const handleBallClick = (ballId: string | null) => {
-    if (ballId === null) {
-      // Background click - deselect
+  const handleBackgroundClick = () =>
+    this.refresh(() => {
       selectedBallId = null;
-    } else {
-      // Toggle selection by ID
-      selectedBallId = selectedBallId === ballId ? null : ballId;
-    }
-
-    isNewlyCreated = false;
-    refresh();
-  };
+      isNewlyCreated = false;
+    });
 
   const handleBump = () => {
     if (!selectedBallId) return;
-
-    balls = balls.map((b) =>
-      b.id === selectedBallId ? { ...b, lastBumped: Date.now() } : b,
+    setBalls(
+      balls.map((b) =>
+        b.id === selectedBallId ? { ...b, lastBumped: Date.now() } : b,
+      ),
     );
-    saveBalls(balls);
-    refresh();
   };
 
   const handleUpdate = (updates: Partial<Ball>) => {
     if (!selectedBallId) return;
-
-    balls = balls.map((b) =>
-      b.id === selectedBallId ? { ...b, ...updates } : b,
+    setBalls(
+      balls.map((b) => (b.id === selectedBallId ? { ...b, ...updates } : b)),
     );
-    saveBalls(balls);
-    refresh();
   };
 
   const handleDelete = () => {
     if (!selectedBallId) return;
-
-    balls = balls.filter((b) => b.id !== selectedBallId);
-    saveBalls(balls);
+    const id = selectedBallId;
     selectedBallId = null;
-    refresh();
+    setBalls(balls.filter((b) => b.id !== id));
   };
 
   const handleAdd = () => {
@@ -85,36 +64,28 @@ export function* TaskController(
       lastBumped: Date.now(),
       frequencyDays: DEFAULT_FREQUENCY_DAYS,
     };
-
-    balls = [...balls, newBall];
     selectedBallId = newBall.id;
     isNewlyCreated = true;
-
-    // Save after positions are initialized
-    setTimeout(() => saveBalls(balls), 100);
-    refresh();
+    setBalls([...balls, newBall]);
   };
 
-  for ({ width, height } of this) {
+  for ({} of this) {
+    const selectedBall = getSelectedBall();
+
     yield (
       <>
-        <div style="width: 100%; height: 100%; position: relative;">
-          {/* Simulation */}
-          <div style="width: 100%; height: 100%; position: relative; z-index: 10;">
-            <TaskSimulation
-              balls={balls}
-              width={width}
-              height={height}
-              onBallClick={handleBallClick}
-              selectedBall={getSelectedBall()}
-            />
-          </div>
+        <div style="width: 100%; height: 100%; position: relative; z-index: 10;">
+          <BallArena
+            balls={balls}
+            selectedId={selectedBallId}
+            onBallClick={handleBallClick}
+            onBackgroundClick={handleBackgroundClick}
+          />
         </div>
 
-        {/* Floating UI elements */}
-        {getSelectedBall() && (
+        {selectedBall && (
           <TaskPropertiesPanel
-            selectedBall={getSelectedBall()!}
+            selectedBall={selectedBall}
             isNewlyCreated={isNewlyCreated}
             onBump={handleBump}
             onUpdate={handleUpdate}
@@ -122,12 +93,7 @@ export function* TaskController(
           />
         )}
 
-        {/* Add button */}
-        <button
-          class="add-button"
-          onclick={handleAdd}
-          title="Add New Task"
-        >
+        <button class="add-button" onclick={handleAdd} title="Add New Task">
           <svg
             width="32"
             height="32"

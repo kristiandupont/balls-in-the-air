@@ -2,7 +2,7 @@
 
 import "./style.css";
 import { renderer } from "@b9g/crank/dom";
-import { TaskArena } from "./TaskArena";
+import { TaskController } from "./TaskController";
 import type { Context } from "@b9g/crank";
 
 function* Home(this: Context) {
@@ -59,7 +59,7 @@ function* Home(this: Context) {
             Balls in the Air
           </h1>
         </div>
-        <TaskArena />
+        <TaskController />
       </div>
     );
   }

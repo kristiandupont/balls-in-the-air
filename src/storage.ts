@@ -1,29 +1,16 @@
-export interface Ball {
-  id: string;
-  name: string;
-  lastBumped: number; // timestamp
-  frequencyDays: number; // days until the ball reaches TARGET_BALL_RADIUS
-  hue?: number; // 0-360, defaults to 210 (blue)
-  textScale?: number; // 0.5-2.0, multiplier for auto-calculated text size
-  x?: number; // position for force simulation
-  y?: number;
-  vx?: number; // velocity
-  vy?: number;
-  fx?: number | null; // fixed position during drag
-  fy?: number | null;
-}
+import {
+  type Ball,
+  DEFAULT_FREQUENCY_DAYS,
+  MILLISECONDS_PER_DAY,
+  MIN_BALL_RADIUS,
+  TARGET_BALL_RADIUS,
+} from "./model";
 
-// Shape of balls stored before frequencyDays replaced growthRate
-type StoredBall = Ball & { growthRate?: number };
+// Shape of balls stored by earlier versions: growthRate came before
+// frequencyDays, and simulation positions (x, y, vx, ...) were saved too.
+type StoredBall = Partial<Ball> & { id: string; growthRate?: number };
 
 const STORAGE_KEY = "balls-data";
-export const MIN_BALL_RADIUS = 20;
-export const MAX_BALL_RADIUS = 200;
-// Radius a ball has reached when its frequency has elapsed
-export const TARGET_BALL_RADIUS = 150;
-export const DEFAULT_FREQUENCY_DAYS = 30;
-export const DEFAULT_HUE = 210;
-export const MILLISECONDS_PER_DAY = 1000 * 60 * 60 * 24;
 
 const DEFAULT_BALLS: Ball[] = [
   {
@@ -48,26 +35,31 @@ const DEFAULT_BALLS: Ball[] = [
 
 // Converts px/day growth into the number of days needed to reach
 // TARGET_BALL_RADIUS, so migrated balls keep the size they have today.
-export function growthRateToFrequencyDays(growthRate: number): number {
+function growthRateToFrequencyDays(growthRate: number): number {
   return (TARGET_BALL_RADIUS - MIN_BALL_RADIUS) / growthRate;
 }
 
-function migrateBall(ball: StoredBall): Ball {
-  const { growthRate, ...rest } = ball;
+const isPositiveNumber = (value: unknown): value is number =>
+  typeof value === "number" && isFinite(value) && value > 0;
 
-  let frequencyDays = rest.frequencyDays;
-  if (
-    typeof frequencyDays !== "number" ||
-    !isFinite(frequencyDays) ||
-    frequencyDays <= 0
-  ) {
-    frequencyDays =
-      typeof growthRate === "number" && isFinite(growthRate) && growthRate > 0
-        ? growthRateToFrequencyDays(growthRate)
-        : DEFAULT_FREQUENCY_DAYS;
-  }
+// Copies only the Ball fields, so positions saved by earlier versions are
+// dropped on the next save
+function migrateBall(stored: StoredBall): Ball {
+  const frequencyDays = isPositiveNumber(stored.frequencyDays)
+    ? stored.frequencyDays
+    : isPositiveNumber(stored.growthRate)
+      ? growthRateToFrequencyDays(stored.growthRate)
+      : DEFAULT_FREQUENCY_DAYS;
 
-  return { ...rest, frequencyDays };
+  const ball: Ball = {
+    id: stored.id,
+    name: stored.name ?? "",
+    lastBumped: stored.lastBumped ?? Date.now(),
+    frequencyDays,
+  };
+  if (stored.hue !== undefined) ball.hue = stored.hue;
+  if (stored.textScale !== undefined) ball.textScale = stored.textScale;
+  return ball;
 }
 
 export function loadBalls(): Ball[] {

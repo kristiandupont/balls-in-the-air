@@ -33,3 +33,6 @@ export const SIMULATION_CONFIG = {
   CRESCENT_SPEED_FACTOR: 0.02,
   CRESCENT_MAX_SPEED: 0.3,
 } as const;
+
+// How often the simulation re-renders so that balls grow (ms)
+export const GROWTH_REFRESH_INTERVAL = 300;

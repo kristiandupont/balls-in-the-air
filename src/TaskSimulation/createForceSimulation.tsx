@@ -1,25 +1,50 @@
 import * as d3 from "d3";
-import { type Ball } from "../storage";
-import { calculateRadius } from "./calculateRadius";
 import { SIMULATION_CONFIG } from "./config";
+import type { SimNode } from "./SimNode";
 
-// Helper to create force simulation
+const collisionRadius = (node: SimNode) =>
+  node.radius + SIMULATION_CONFIG.COLLISION_PADDING;
+
+// Keeps every node inside the width x height area
+function boundaryForce(width: number, height: number) {
+  let nodes: SimNode[] = [];
+  const force = () => {
+    const padding = SIMULATION_CONFIG.BOUNDARY_PADDING;
+    for (const node of nodes) {
+      const r = node.radius;
+      if (node.x! < r + padding) {
+        node.x = r + padding;
+        node.vx = Math.abs(node.vx || 0) * 0.5;
+      }
+      if (node.x! > width - r - padding) {
+        node.x = width - r - padding;
+        node.vx = -Math.abs(node.vx || 0) * 0.5;
+      }
+      if (node.y! < r + padding) {
+        node.y = r + padding;
+        node.vy = Math.abs(node.vy || 0) * 0.5;
+      }
+      if (node.y! > height - r - padding) {
+        node.y = height - r - padding;
+        node.vy = -Math.abs(node.vy || 0) * 0.5;
+      }
+    }
+  };
+  force.initialize = (initialNodes: SimNode[]) => {
+    nodes = initialNodes;
+  };
+  return force;
+}
+
 export function createForceSimulation(
-  balls: Ball[],
+  nodes: SimNode[],
   width: number,
   height: number,
   tickFn: () => void,
-): d3.Simulation<Ball, undefined> {
+): d3.Simulation<SimNode, undefined> {
   return d3
-    .forceSimulation(balls)
-    .force(
-      "collision",
-      d3
-        .forceCollide<Ball>()
-        .radius(
-          (d) => calculateRadius(d) + SIMULATION_CONFIG.COLLISION_PADDING,
-        ),
-    )
+    .forceSimulation(nodes)
+    .force("collision", d3.forceCollide<SimNode>().radius(collisionRadius))
     .force(
       "x",
       d3.forceX(width / 2).strength(SIMULATION_CONFIG.CENTER_STRENGTH),
@@ -30,32 +55,21 @@ export function createForceSimulation(
     )
     .force(
       "charge",
-      d3.forceManyBody<Ball>().strength(SIMULATION_CONFIG.CHARGE_STRENGTH),
+      d3.forceManyBody<SimNode>().strength(SIMULATION_CONFIG.CHARGE_STRENGTH),
     )
-    .force("boundary", () => {
-      const padding = SIMULATION_CONFIG.BOUNDARY_PADDING;
-      balls.forEach((ball) => {
-        const r = calculateRadius(ball);
-        if (ball.x! < r + padding) {
-          ball.x = r + padding;
-          ball.vx = Math.abs(ball.vx || 0) * 0.5;
-        }
-        if (ball.x! > width - r - padding) {
-          ball.x = width - r - padding;
-          ball.vx = -Math.abs(ball.vx || 0) * 0.5;
-        }
-        if (ball.y! < r + padding) {
-          ball.y = r + padding;
-          ball.vy = Math.abs(ball.vy || 0) * 0.5;
-        }
-        if (ball.y! > height - r - padding) {
-          ball.y = height - r - padding;
-          ball.vy = -Math.abs(ball.vy || 0) * 0.5;
-        }
-      });
-    })
+    .force("boundary", boundaryForce(width, height))
     .alpha(1)
     .alphaDecay(SIMULATION_CONFIG.ALPHA_DECAY)
     .velocityDecay(SIMULATION_CONFIG.VELOCITY_DECAY)
     .on("tick", tickFn);
+}
+
+// forceCollide reads radii only when it is initialized, so it has to be told
+// when balls have grown
+export function updateCollisionRadii(
+  simulation: d3.Simulation<SimNode, undefined>,
+): void {
+  simulation
+    .force<d3.ForceCollide<SimNode>>("collision")
+    ?.radius(collisionRadius);
 }

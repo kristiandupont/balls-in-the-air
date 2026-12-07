@@ -1,6 +1,5 @@
 import type { Context } from "@b9g/crank";
-import { type Ball } from "../storage";
-import { calculateRadius } from "../TaskSimulation/calculateRadius";
+import { type Ball, calculateRadius } from "../model";
 import { BallText } from "./BallText";
 import { BallCircle } from "./BallCircle";
 
@@ -9,20 +8,38 @@ export function* BallGroup(
   this: Context,
   {
     ball,
+    x,
+    y,
+    crescentAngle,
+    clipId,
     isSelected,
     onRegister,
     onRegisterCrescent,
   }: {
     ball: Ball;
+    // Position at render time; the simulation updates it between renders
+    x: number;
+    y: number;
+    crescentAngle: number;
+    clipId: string;
     isSelected: boolean;
-    onRegister: (ball: Ball, el: SVGGElement) => void;
-    onRegisterCrescent: (ball: Ball, el: SVGCircleElement) => void;
+    onRegister: (id: string, el: SVGGElement) => void;
+    onRegisterCrescent: (id: string, el: SVGCircleElement) => void;
   },
 ) {
   // Track if this is the first render for the ref callback
   let isFirstRender = true;
 
-  for ({ ball, isSelected, onRegister, onRegisterCrescent } of this) {
+  for ({
+    ball,
+    x,
+    y,
+    crescentAngle,
+    clipId,
+    isSelected,
+    onRegister,
+    onRegisterCrescent,
+  } of this) {
     const shouldCallRegister = isFirstRender;
     isFirstRender = false;
 
@@ -30,22 +47,23 @@ export function* BallGroup(
       <g
         class="ball"
         style="cursor: grab;"
-        transform={`translate(${ball.x || 0},${ball.y || 0})`}
+        transform={`translate(${x},${y})`}
         ref={(el: SVGGElement | null) => {
           if (el && shouldCallRegister) {
-            onRegister(ball, el);
+            onRegister(ball.id, el);
           }
         }}
       >
-        <clipPath id={`clip-${ball.id}`}>
+        <clipPath id={clipId}>
           <circle r={calculateRadius(ball)} />
         </clipPath>
         <BallCircle
           ball={ball}
+          crescentAngle={crescentAngle}
           isSelected={isSelected}
           onRegisterCrescent={onRegisterCrescent}
         />
-        <BallText ball={ball} isSelected={isSelected} />
+        <BallText ball={ball} clipId={clipId} isSelected={isSelected} />
       </g>
     );
   }

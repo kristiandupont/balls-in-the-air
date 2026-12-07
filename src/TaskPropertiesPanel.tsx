@@ -1,15 +1,20 @@
 import type { Context } from "@b9g/crank";
-import type { Ball } from "./storage";
-import { TARGET_BALL_RADIUS } from "./storage";
-import { formatDuration, formatRelativeTime } from "./formatTime";
-import { dueTime, isOverdue, overdueBy } from "./dueness";
 import {
-  FREQUENCY_UNITS,
-  formatFrequency,
-  frequencyToDays,
-  splitFrequency,
+  type Ball,
   type FrequencyUnit,
-} from "./frequency";
+  DEFAULT_HUE,
+  dueTime,
+  formatDuration,
+  formatFrequency,
+  formatRelativeTime,
+  FREQUENCY_UNITS,
+  frequencyToDays,
+  isOverdue,
+  MILLISECONDS_PER_HOUR as HOUR,
+  overdueBy,
+  splitFrequency,
+  TARGET_BALL_RADIUS,
+} from "./model";
 import { InfoHover } from "./InfoHover";
 
 interface TaskPropertiesPanelProps {
@@ -20,7 +25,7 @@ interface TaskPropertiesPanelProps {
   onDelete: () => void;
 }
 
-const HOUR = 1000 * 60 * 60;
+const CLOCK_REFRESH_INTERVAL = 30 * 1000;
 
 const toDateInputValue = (timestamp: number) =>
   new Date(timestamp).toISOString().split("T")[0];
@@ -133,6 +138,13 @@ export function* TaskPropertiesPanel(
     frequencyUnit = (e.target as HTMLSelectElement).value as FrequencyUnit;
     commitFrequency();
   };
+
+  // Re-renders periodically so "Last bumped 5 minutes ago" stays current
+  const clockTimer = setInterval(() => {
+    // eslint-disable-next-line crank/prefer-refresh-callback
+    this.refresh();
+  }, CLOCK_REFRESH_INTERVAL);
+  this.cleanup(() => clearInterval(clockTimer));
 
   const toggleEditing = () =>
     this.refresh(() => {
@@ -309,7 +321,7 @@ export function* TaskPropertiesPanel(
                 type="range"
                 min="0"
                 max="360"
-                value={selectedBall.hue ?? 210}
+                value={selectedBall.hue ?? DEFAULT_HUE}
                 oninput={(e: Event) => {
                   const value = parseInt((e.target as HTMLInputElement).value);
                   onUpdate({ hue: value });

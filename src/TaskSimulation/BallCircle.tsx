@@ -1,6 +1,5 @@
 import type { Context } from "@b9g/crank";
-import { type Ball } from "../storage";
-import { calculateRadius } from "./calculateRadius";
+import { type Ball, calculateRadius } from "../model";
 import { getBallColors } from "./getBallColors";
 import { ANIMATION_DURATIONS, CRESCENT_CONFIG } from "./config";
 
@@ -16,12 +15,14 @@ export function* BallCircle(
   this: Context,
   {
     ball,
+    crescentAngle,
     isSelected,
     onRegisterCrescent,
   }: {
     ball: Ball;
+    crescentAngle: number;
     isSelected: boolean;
-    onRegisterCrescent: (ball: Ball, el: SVGCircleElement) => void;
+    onRegisterCrescent: (id: string, el: SVGCircleElement) => void;
   },
 ) {
   let prevAttrs = getCircleAttrs(ball, isSelected);
@@ -69,16 +70,15 @@ export function* BallCircle(
     );
   });
 
-  for ({ ball, isSelected, onRegisterCrescent } of this) {
+  for ({ ball, crescentAngle, isSelected, onRegisterCrescent } of this) {
     const attrs = getCircleAttrs(ball, isSelected);
     const radius = attrs.r;
     const colors = getBallColors(ball, isSelected);
 
-    // Initial offset (will be updated imperatively in tick)
+    // Offset at render time; the simulation tick updates it between renders
     const offsetDistance = radius * CRESCENT_CONFIG.OFFSET_DISTANCE;
-    const initialAngle = CRESCENT_CONFIG.INITIAL_ANGLE_DEG * (Math.PI / 180);
-    const offsetX = Math.cos(initialAngle) * offsetDistance;
-    const offsetY = Math.sin(initialAngle) * offsetDistance;
+    const offsetX = Math.cos(crescentAngle) * offsetDistance;
+    const offsetY = Math.sin(crescentAngle) * offsetDistance;
 
     // Handle updates with transitions
     if (
@@ -116,7 +116,7 @@ export function* BallCircle(
           style={`transition: r ${ANIMATION_DURATIONS.RADIUS_TRANSITION}ms cubic-bezier(0.68, -0.55, 0.265, 1.55), fill ${ANIMATION_DURATIONS.COLOR_TRANSITION}ms ease-out;`}
           ref={(el: SVGCircleElement | null) => {
             if (el) {
-              onRegisterCrescent(ball, el);
+              onRegisterCrescent(ball.id, el);
             }
           }}
         />

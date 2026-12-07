@@ -1,6 +1,4 @@
-import { MILLISECONDS_PER_DAY } from "./storage";
-
-const HOUR = 1000 * 60 * 60;
+import { MILLISECONDS_PER_DAY, MILLISECONDS_PER_HOUR as HOUR } from "./ball";
 
 const plural = (count: number, unit: string) =>
   `${count} ${unit}${count === 1 ? "" : "s"}`;
@@ -35,8 +33,11 @@ export function formatDurationShort(milliseconds: number): string {
 }
 
 // "3 days ago" - used in the properties panel
-export function formatRelativeTime(timestamp: number): string {
-  const elapsed = Date.now() - timestamp;
+export function formatRelativeTime(
+  timestamp: number,
+  now: number = Date.now(),
+): string {
+  const elapsed = now - timestamp;
   if (elapsed < 1000 * 60) return "just now";
   if (elapsed >= MILLISECONDS_PER_DAY && elapsed < 2 * MILLISECONDS_PER_DAY) {
     return "yesterday";
@@ -45,8 +46,11 @@ export function formatRelativeTime(timestamp: number): string {
 }
 
 // "3d ago" - used inside the balls
-export function formatRelativeTimeShort(timestamp: number): string {
-  const elapsed = Date.now() - timestamp;
+export function formatRelativeTimeShort(
+  timestamp: number,
+  now: number = Date.now(),
+): string {
+  const elapsed = now - timestamp;
   if (elapsed < HOUR) return "just now";
   return `${formatDurationShort(elapsed)} ago`;
 }

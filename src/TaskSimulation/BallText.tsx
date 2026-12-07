@@ -1,9 +1,14 @@
 import type { Context } from "@b9g/crank";
-import { type Ball } from "../storage";
-import { calculateRadius } from "./calculateRadius";
+import {
+  type Ball,
+  calculateRadius,
+  formatDurationShort,
+  formatRelativeTimeShort,
+  isOverdue,
+  MILLISECONDS_PER_HOUR,
+  overdueBy,
+} from "../model";
 import { getBallColors } from "./getBallColors";
-import { formatDurationShort, formatRelativeTimeShort } from "../formatTime";
-import { isOverdue, overdueBy } from "../dueness";
 import { ANIMATION_DURATIONS, BALL_TEXT_CONFIG } from "./config";
 
 const LINE_HEIGHT = 1.2;
@@ -50,7 +55,7 @@ export function showsAgeLabel(ball: Ball): boolean {
   return (
     calculateRadius(ball) >= BALL_TEXT_CONFIG.AGE_LABEL_MIN_RADIUS &&
     // A ball bumped within the last hour reads "just now", which is noise
-    Date.now() - ball.lastBumped >= 1000 * 60 * 60
+    Date.now() - ball.lastBumped >= MILLISECONDS_PER_HOUR
   );
 }
 
@@ -60,7 +65,7 @@ export function ageLabelText(ball: Ball): string {
     return formatRelativeTimeShort(ball.lastBumped);
   }
   const over = overdueBy(ball);
-  return over < 1000 * 60 * 60
+  return over < MILLISECONDS_PER_HOUR
     ? "due now"
     : `${formatDurationShort(over)} overdue`;
 }
@@ -116,9 +121,11 @@ export function* BallText(
   this: Context,
   {
     ball,
+    clipId,
     isSelected,
   }: {
     ball: Ball;
+    clipId: string;
     isSelected: boolean;
   },
 ) {
@@ -140,14 +147,14 @@ export function* BallText(
     );
   });
 
-  for ({ ball, isSelected } of this) {
+  for ({ ball, clipId, isSelected } of this) {
     const attrs = getTextAttrs(ball, isSelected);
 
     yield (
       <text
         text-anchor="middle"
         dominant-baseline="central"
-        clip-path={`url(#clip-${ball.id})`}
+        clip-path={`url(#${clipId})`}
         style={`pointer-events: none; fill: ${attrs.fill}; font-weight: ${attrs.fontWeight}; font-size: ${attrs.fontSize}; transition: fill ${ANIMATION_DURATIONS.COLOR_TRANSITION}ms ease-out, font-size ${ANIMATION_DURATIONS.RADIUS_TRANSITION}ms cubic-bezier(0.68, -0.55, 0.265, 1.55);`}
       >
         {renderBallText(ball)}

@@ -1,116 +1,138 @@
 import type { Context } from "@b9g/crank";
 import * as d3 from "d3";
-import type { Ball } from "../storage";
-import { calculateRadius } from "./calculateRadius";
-import { createForceSimulation } from "./createForceSimulation";
-import { CRESCENT_CONFIG } from "./config";
+import { type Ball, calculateRadius } from "../model";
+import {
+  createForceSimulation,
+  updateCollisionRadii,
+} from "./createForceSimulation";
+import { CRESCENT_CONFIG, GROWTH_REFRESH_INTERVAL } from "./config";
 import { updateCrescentAngle } from "./updateCrescentAngle";
 import { BallGroup } from "./BallGroup";
+import type { SimNode } from "./SimNode";
 
-export interface ChartRenderer {
-  container: HTMLDivElement;
-  updateSelection: (selectedBall: Ball | null) => void;
-  updateBalls: (balls: Ball[], selectedBall?: Ball | null) => void;
-  destroy: () => void;
+export interface TaskSimulationProps<T extends Ball> {
+  balls: T[];
+  width: number;
+  height: number;
+  selectedId?: string | null;
+  onBallClick?: (ball: T) => void;
+  onBackgroundClick?: () => void;
 }
 
-// Main simulation component
-function* TaskSimulation(
+// A radius change between two renders larger than this means the ball was
+// bumped or its frequency was edited, and the simulation is restarted so the
+// other balls move out of the way. Growth over time changes the radius by a
+// fraction of a pixel per render.
+const RADIUS_JUMP = 1;
+
+// Makes clipPath ids unique when several simulations are on one page
+let instanceCount = 0;
+
+export function* TaskSimulation<T extends Ball>(
   this: Context,
   {
     balls,
     width,
     height,
+    selectedId,
     onBallClick,
-    onBallDragStart,
-    onBallDragEnd,
-    selectedBall,
-  }: {
-    balls: Ball[];
-    width: number;
-    height: number;
-    onBallClick: (ballId: string | null) => void;
-    onBallDragStart?: () => void;
-    onBallDragEnd?: () => void;
-    selectedBall: Ball | null;
-  },
+    onBackgroundClick,
+  }: TaskSimulationProps<T>,
 ) {
-  let forceSimulation: d3.Simulation<Ball, undefined> | null = null;
+  const clipIdPrefix = `balls-in-the-air-${++instanceCount}-clip-`;
+  let clipIdCount = 0;
+
+  const nodes = new Map<string, SimNode<T>>();
   const ballElements = new Map<string, SVGGElement>();
+  const crescentElements = new Map<string, SVGCircleElement>();
+  let forceSimulation: d3.Simulation<SimNode, undefined> | null = null;
   let isDragging = false;
   let dragDistance = 0;
   let dragStartTime = 0;
   let justClickedBall = false;
 
-  // Track crescent angles for each ball
-  const crescentAngles = new Map<
-    string,
-    { angle: number; prevX: number; prevY: number }
-  >();
+  // Creates nodes for new balls, removes nodes for balls that are gone, and
+  // stores the latest ball data and radius on the others. Returns true when
+  // the simulation has to be restarted.
+  const syncNodes = (now: number): boolean => {
+    let changed = false;
+    const currentIds = new Set<string>();
 
-  // Helper to initialize a ball's position and crescent angle
-  const initializeBall = (ball: Ball) => {
-    if (ball.x === undefined || ball.y === undefined) {
-      ball.x = width / 2 + (Math.random() - 0.5) * 100;
-      ball.y = height / 2 + (Math.random() - 0.5) * 100;
-      ball.vx = (Math.random() - 0.5) * 2;
-      ball.vy = (Math.random() - 0.5) * 2;
+    for (const ball of balls) {
+      currentIds.add(ball.id);
+      const radius = calculateRadius(ball, now);
+      const node = nodes.get(ball.id);
+
+      if (node) {
+        if (Math.abs(radius - node.radius) > RADIUS_JUMP) changed = true;
+        node.ball = ball;
+        node.radius = radius;
+      } else {
+        const x = width / 2 + (Math.random() - 0.5) * 100;
+        const y = height / 2 + (Math.random() - 0.5) * 100;
+        nodes.set(ball.id, {
+          id: ball.id,
+          ball,
+          radius,
+          clipId: `${clipIdPrefix}${++clipIdCount}`,
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 2,
+          vy: (Math.random() - 0.5) * 2,
+          crescent: {
+            angle: CRESCENT_CONFIG.INITIAL_ANGLE_DEG * (Math.PI / 180),
+            prevX: x,
+            prevY: y,
+          },
+        });
+        changed = true;
+      }
     }
-    if (!crescentAngles.has(ball.id)) {
-      crescentAngles.set(ball.id, {
-        angle: CRESCENT_CONFIG.INITIAL_ANGLE_DEG * (Math.PI / 180),
-        prevX: ball.x || 0,
-        prevY: ball.y || 0,
-      });
+
+    for (const id of nodes.keys()) {
+      if (!currentIds.has(id)) {
+        nodes.delete(id);
+        ballElements.delete(id);
+        crescentElements.delete(id);
+        changed = true;
+      }
     }
+
+    return changed;
   };
 
-  // Initialize ball positions and crescent angles
-  balls.forEach(initializeBall);
-
-  const crescentElements = new Map<string, SVGCircleElement>();
-
+  // Updates positions and crescent angles directly on the DOM elements, so
+  // the simulation does not re-render the component on every tick
   const tick = () => {
-    // Update positions and crescent angles imperatively
-    balls.forEach((ball) => {
-      // Update position
-      const el = ballElements.get(ball.id);
-      if (el && ball.x !== undefined && ball.y !== undefined) {
-        el.setAttribute("transform", `translate(${ball.x},${ball.y})`);
+    for (const node of nodes.values()) {
+      const x = node.x ?? 0;
+      const y = node.y ?? 0;
+
+      ballElements.get(node.id)?.setAttribute("transform", `translate(${x},${y})`);
+
+      const crescentEl = crescentElements.get(node.id);
+      if (crescentEl) {
+        updateCrescentAngle(node.crescent, x, y);
+        const offsetDistance = node.radius * CRESCENT_CONFIG.OFFSET_DISTANCE;
+        crescentEl.setAttribute(
+          "cx",
+          String(Math.cos(node.crescent.angle) * offsetDistance),
+        );
+        crescentEl.setAttribute(
+          "cy",
+          String(Math.sin(node.crescent.angle) * offsetDistance),
+        );
       }
-
-      // Update crescent angle
-      const crescentData = crescentAngles.get(ball.id);
-      const crescentEl = crescentElements.get(ball.id);
-
-      if (crescentData && crescentEl) {
-        const currentX = ball.x || 0;
-        const currentY = ball.y || 0;
-
-        updateCrescentAngle(crescentData, currentX, currentY);
-
-        // Update crescent position
-        const radius = calculateRadius(ball);
-        const offsetDistance = radius * CRESCENT_CONFIG.OFFSET_DISTANCE;
-        const offsetX = Math.cos(crescentData.angle) * offsetDistance;
-        const offsetY = Math.sin(crescentData.angle) * offsetDistance;
-
-        crescentEl.setAttribute("cx", String(offsetX));
-        crescentEl.setAttribute("cy", String(offsetY));
-      }
-    });
+    }
   };
 
-  // Drag behavior
   const drag = d3
-    .drag<SVGGElement, Ball>()
+    .drag<SVGGElement, SimNode<T>>()
     .on("start", function (_event, d) {
       isDragging = false;
       dragDistance = 0;
       dragStartTime = Date.now();
-      if (forceSimulation) {
-        forceSimulation.alphaTarget(0).alpha(0.05);
-      }
+      forceSimulation?.alphaTarget(0).alpha(0.05);
       d.fx = d.x;
       d.fy = d.y;
     })
@@ -119,10 +141,7 @@ function* TaskSimulation(
       if (dragDistance > 5) {
         if (!isDragging) {
           isDragging = true;
-          if (onBallDragStart) onBallDragStart();
-          if (forceSimulation) {
-            forceSimulation.alphaTarget(0.3).restart();
-          }
+          forceSimulation?.alphaTarget(0.3).restart();
         }
         d.fx = event.x;
         d.fy = event.y;
@@ -130,25 +149,19 @@ function* TaskSimulation(
     })
     .on("end", function (_event, d) {
       const clickDuration = Date.now() - dragStartTime;
+      d.fx = undefined;
+      d.fy = undefined;
 
       if (isDragging) {
-        if (onBallDragEnd) onBallDragEnd();
-        if (forceSimulation) {
-          forceSimulation.alphaTarget(0);
-        }
-        d.fx = undefined;
-        d.fy = undefined;
+        forceSimulation?.alphaTarget(0);
         isDragging = false;
       } else {
-        d.fx = undefined;
-        d.fy = undefined;
-        if (forceSimulation) {
-          forceSimulation.alphaTarget(0).alpha(0.3).restart();
-        }
+        forceSimulation?.alphaTarget(0).alpha(0.3).restart();
 
         if (clickDuration < 300) {
           justClickedBall = true;
-          onBallClick(d.id);
+          onBallClick?.(d.ball);
+          // Read by the svg click handler, which runs right after this one
           setTimeout(() => {
             justClickedBall = false;
           }, 10);
@@ -157,64 +170,53 @@ function* TaskSimulation(
       dragDistance = 0;
     });
 
-  const handleBallRegister = (ball: Ball, el: SVGGElement) => {
-    ballElements.set(ball.id, el);
-    // Attach drag behavior - need to type select properly
-    d3.select<SVGGElement, Ball>(el).datum(ball).call(drag);
+  const handleBallRegister = (id: string, el: SVGGElement) => {
+    const node = nodes.get(id);
+    if (!node) return;
+    ballElements.set(id, el);
+    d3.select<SVGGElement, SimNode<T>>(el).datum(node).call(drag);
   };
 
-  const handleCrescentRegister = (ball: Ball, el: SVGCircleElement) => {
-    crescentElements.set(ball.id, el);
+  const handleCrescentRegister = (id: string, el: SVGCircleElement) => {
+    crescentElements.set(id, el);
   };
 
-  // Cleanup
+  // Re-renders periodically so the balls grow
+  const growthTimer = setInterval(() => {
+    // eslint-disable-next-line crank/prefer-refresh-callback
+    this.refresh();
+  }, GROWTH_REFRESH_INTERVAL);
+
   this.cleanup(() => {
-    if (forceSimulation) {
-      forceSimulation.stop();
-    }
+    clearInterval(growthTimer);
+    forceSimulation?.stop();
   });
 
-  // Track previous values to detect when we need to recreate simulation
-  let prevBalls = balls;
   let prevWidth = width;
   let prevHeight = height;
-
-  // Create initial force simulation
-  forceSimulation = createForceSimulation(balls, width, height, tick);
 
   for ({
     balls,
     width,
     height,
+    selectedId,
     onBallClick,
-    onBallDragStart,
-    onBallDragEnd,
-    selectedBall,
+    onBackgroundClick,
   } of this) {
-    // Sync crescent angles with current balls
-    const currentBallIds = new Set(balls.map((b) => b.id));
+    const changed = syncNodes(Date.now());
+    const nodeList = [...nodes.values()];
 
-    // Add new balls
-    balls.forEach(initializeBall);
-
-    // Remove balls that no longer exist
-    for (const ballId of crescentAngles.keys()) {
-      if (!currentBallIds.has(ballId)) {
-        crescentAngles.delete(ballId);
-      }
-    }
-
-    // Recreate force simulation only when balls array or dimensions change
-    if (balls !== prevBalls || width !== prevWidth || height !== prevHeight) {
-      if (forceSimulation) {
-        forceSimulation.stop();
-      }
-
-      forceSimulation = createForceSimulation(balls, width, height, tick);
-
-      prevBalls = balls;
+    if (!forceSimulation || width !== prevWidth || height !== prevHeight) {
+      // The centering and boundary forces depend on the size, so a resize
+      // creates a new simulation. Positions are kept on the nodes.
+      forceSimulation?.stop();
+      forceSimulation = createForceSimulation(nodeList, width, height, tick);
       prevWidth = width;
       prevHeight = height;
+    } else if (changed) {
+      forceSimulation.nodes(nodeList).alpha(1).restart();
+    } else {
+      updateCollisionRadii(forceSimulation);
     }
 
     yield (
@@ -225,23 +227,27 @@ function* TaskSimulation(
         style="width: 100%; height: 100%; font: 14px sans-serif;"
         onclick={() => {
           if (!justClickedBall) {
-            onBallClick(null);
+            onBackgroundClick?.();
           }
         }}
       >
-        {balls.map((ball) => (
-          <BallGroup
-            key={ball.id}
-            ball={ball}
-            isSelected={ball === selectedBall}
-            onRegister={handleBallRegister}
-            onRegisterCrescent={handleCrescentRegister}
-          />
-        ))}
+        {balls.map((ball) => {
+          const node = nodes.get(ball.id)!;
+          return (
+            <BallGroup
+              key={ball.id}
+              ball={ball}
+              x={node.x ?? 0}
+              y={node.y ?? 0}
+              crescentAngle={node.crescent.angle}
+              clipId={node.clipId}
+              isSelected={ball.id === selectedId}
+              onRegister={handleBallRegister}
+              onRegisterCrescent={handleCrescentRegister}
+            />
+          );
+        })}
       </svg>
     );
   }
 }
-
-// Export the main simulation component
-export { TaskSimulation };
