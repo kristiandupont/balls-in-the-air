@@ -4,8 +4,8 @@ import {
   formatDurationShort,
   formatRelativeTime,
   formatRelativeTimeShort,
-} from "./formatTime";
-import { DAY, NOW } from "./testBall";
+} from "./formatTime.ts";
+import { DAY, NOW } from "./testBall.ts";
 
 const HOUR = DAY / 24;
 

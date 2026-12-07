@@ -1,6 +1,6 @@
 import type { Context } from "@b9g/crank";
-import type { Ball } from "./model";
-import { BallSimulation } from "./simulation/BallSimulation";
+import type { Ball } from "./model/index.ts";
+import { BallSimulation } from "./simulation/BallSimulation.tsx";
 
 export interface BallArenaProps<T extends Ball> {
   balls: T[];

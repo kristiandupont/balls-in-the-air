@@ -1,4 +1,4 @@
-import { type Ball, DEFAULT_HUE, isOverdue } from "../model";
+import { type Ball, DEFAULT_HUE, isOverdue } from "../model/index.ts";
 
 export function getBallColors(ball: Ball, isSelected: boolean = false) {
   const hue = ball.hue ?? DEFAULT_HUE;

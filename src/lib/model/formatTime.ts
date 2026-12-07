@@ -1,4 +1,4 @@
-import { MILLISECONDS_PER_DAY, MILLISECONDS_PER_HOUR as HOUR } from "./ball";
+import { MILLISECONDS_PER_DAY, MILLISECONDS_PER_HOUR as HOUR } from "./ball.ts";
 
 const plural = (count: number, unit: string) =>
   `${count} ${unit}${count === 1 ? "" : "s"}`;

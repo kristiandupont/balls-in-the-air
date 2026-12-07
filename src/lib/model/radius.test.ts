@@ -3,9 +3,9 @@ import {
   MAX_BALL_RADIUS,
   MIN_BALL_RADIUS,
   TARGET_BALL_RADIUS,
-} from "./ball";
-import { calculateRadius } from "./radius";
-import { NOW, testBall } from "./testBall";
+} from "./ball.ts";
+import { calculateRadius } from "./radius.ts";
+import { NOW, testBall } from "./testBall.ts";
 
 describe("calculateRadius", () => {
   it("starts at the minimum radius right after a bump", () => {

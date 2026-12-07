@@ -7,8 +7,8 @@ import {
   forceX,
   forceY,
 } from "d3-force";
-import { SIMULATION_CONFIG } from "./config";
-import type { SimNode } from "./SimNode";
+import { SIMULATION_CONFIG } from "./config.ts";
+import type { SimNode } from "./SimNode.ts";
 
 const collisionRadius = (node: SimNode) =>
   node.radius + SIMULATION_CONFIG.COLLISION_PADDING;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bumpIntervals, bumpStats } from "./history";
-import { DAY, NOW } from "./testBall";
+import { bumpIntervals, bumpStats } from "./history.ts";
+import { DAY, NOW } from "./testBall.ts";
 
 describe("bumpIntervals", () => {
   it("returns the time between consecutive bumps, oldest first", () => {

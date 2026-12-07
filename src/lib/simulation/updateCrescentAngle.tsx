@@ -1,4 +1,4 @@
-import { SIMULATION_CONFIG } from "./config";
+import { SIMULATION_CONFIG } from "./config.ts";
 
 // Helper to update crescent angle based on position change
 export function updateCrescentAngle(

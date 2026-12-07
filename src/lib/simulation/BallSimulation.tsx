@@ -2,15 +2,15 @@ import type { Context } from "@b9g/crank";
 import { drag as d3Drag } from "d3-drag";
 import { select } from "d3-selection";
 import type { Simulation } from "d3-force";
-import { type Ball, calculateRadius } from "../model";
+import { type Ball, calculateRadius } from "../model/index.ts";
 import {
   createForceSimulation,
   updateCollisionRadii,
-} from "./createForceSimulation";
-import { CRESCENT_CONFIG, GROWTH_REFRESH_INTERVAL } from "./config";
-import { updateCrescentAngle } from "./updateCrescentAngle";
-import { BallGroup } from "./BallGroup";
-import type { SimNode } from "./SimNode";
+} from "./createForceSimulation.tsx";
+import { CRESCENT_CONFIG, GROWTH_REFRESH_INTERVAL } from "./config.ts";
+import { updateCrescentAngle } from "./updateCrescentAngle.tsx";
+import { BallGroup } from "./BallGroup.tsx";
+import type { SimNode } from "./SimNode.ts";
 
 export interface BallSimulationProps<T extends Ball> {
   balls: T[];

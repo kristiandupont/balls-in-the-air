@@ -29,5 +29,16 @@
     "crank/jsx-no-duplicate-props": "error",
     "crank/no-deprecated-flush": "error",
     "crank/no-deprecated-special-props": "error"
-  }
+  },
+  "overrides": [
+    {
+      // The package's declaration files keep the source import paths, and
+      // hosts using node16/nodenext module resolution need the extensions
+      "files": ["src/lib/**"],
+      "plugins": ["import"],
+      "rules": {
+        "import/extensions": ["error", "always", { "ignorePackages": true }]
+      }
+    }
+  ]
 }

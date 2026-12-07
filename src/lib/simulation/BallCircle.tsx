@@ -1,7 +1,7 @@
 import type { Context } from "@b9g/crank";
-import { type Ball, calculateRadius } from "../model";
-import { getBallColors } from "./getBallColors";
-import { ANIMATION_DURATIONS, CRESCENT_CONFIG } from "./config";
+import { type Ball, calculateRadius } from "../model/index.ts";
+import { getBallColors } from "./getBallColors.ts";
+import { ANIMATION_DURATIONS, CRESCENT_CONFIG } from "./config.ts";
 
 export const getCircleAttrs = (d: Ball, isSelected: boolean) => ({
   r: calculateRadius(d),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatFrequency, frequencyToDays, splitFrequency } from "./frequency";
+import { formatFrequency, frequencyToDays, splitFrequency } from "./frequency.ts";
 
 describe("frequency", () => {
   it("picks the largest unit that divides the day count evenly", () => {

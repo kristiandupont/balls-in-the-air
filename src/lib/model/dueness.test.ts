@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { dueProgress, dueTime, isOverdue, overdueBy } from "./dueness";
-import { DAY, NOW, testBall } from "./testBall";
+import { dueProgress, dueTime, isOverdue, overdueBy } from "./dueness.ts";
+import { DAY, NOW, testBall } from "./testBall.ts";
 
 describe("dueness", () => {
   it("is due one frequency after the last bump", () => {

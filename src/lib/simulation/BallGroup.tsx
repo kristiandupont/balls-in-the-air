@@ -1,7 +1,7 @@
 import type { Context } from "@b9g/crank";
-import { type Ball, calculateRadius } from "../model";
-import { BallText } from "./BallText";
-import { BallCircle } from "./BallCircle";
+import { type Ball, calculateRadius } from "../model/index.ts";
+import { BallText } from "./BallText.tsx";
+import { BallCircle } from "./BallCircle.tsx";
 
 // Individual ball group component
 export function* BallGroup(

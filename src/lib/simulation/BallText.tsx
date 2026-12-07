@@ -7,9 +7,9 @@ import {
   isOverdue,
   MILLISECONDS_PER_HOUR,
   overdueBy,
-} from "../model";
-import { getBallColors } from "./getBallColors";
-import { ANIMATION_DURATIONS, BALL_TEXT_CONFIG } from "./config";
+} from "../model/index.ts";
+import { getBallColors } from "./getBallColors.ts";
+import { ANIMATION_DURATIONS, BALL_TEXT_CONFIG } from "./config.ts";
 
 const LINE_HEIGHT = 1.2;
 

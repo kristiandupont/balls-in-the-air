@@ -1,5 +1,5 @@
-import type { Ball } from "./ball";
-import { dueTime, isOverdue } from "./dueness";
+import type { Ball } from "./ball.ts";
+import { dueTime, isOverdue } from "./dueness.ts";
 
 // The balls that are overdue at `now`, the longest overdue first
 export function overdueBalls<T extends Ball>(

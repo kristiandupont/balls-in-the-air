@@ -1,4 +1,4 @@
-import { MILLISECONDS_PER_DAY } from "./ball";
+import { MILLISECONDS_PER_DAY } from "./ball.ts";
 
 // One entry in a ball's bump log. frequencyDays is the ball's frequency when
 // it was bumped, so later changes to the frequency do not change whether

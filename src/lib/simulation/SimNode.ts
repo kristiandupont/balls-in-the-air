@@ -1,5 +1,5 @@
 import type { SimulationNodeDatum } from "d3-force";
-import type { Ball } from "../model";
+import type { Ball } from "../model/index.ts";
 
 // One node in the force simulation. d3 writes x, y, vx, vy, fx and fy on
 // these objects, so the Ball objects passed in by the host are never mutated.

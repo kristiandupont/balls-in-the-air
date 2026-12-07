@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { dueTime, isOverdue } from "./dueness";
-import { nextDueTime, overdueBalls } from "./overdue";
-import { DAY, NOW, testBall } from "./testBall";
+import { dueTime, isOverdue } from "./dueness.ts";
+import { nextDueTime, overdueBalls } from "./overdue.ts";
+import { DAY, NOW, testBall } from "./testBall.ts";
 
 describe("overdueBalls", () => {
   it("returns only overdue balls, the longest overdue first", () => {

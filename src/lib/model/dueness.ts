@@ -1,4 +1,4 @@
-import { MILLISECONDS_PER_DAY, type Ball } from "./ball";
+import { MILLISECONDS_PER_DAY, type Ball } from "./ball.ts";
 
 // Time at which the ball's frequency has elapsed since the last bump
 export function dueTime(ball: Ball): number {

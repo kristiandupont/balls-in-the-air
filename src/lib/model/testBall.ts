@@ -1,4 +1,4 @@
-import { type Ball, MILLISECONDS_PER_DAY } from "./ball";
+import { type Ball, MILLISECONDS_PER_DAY } from "./ball.ts";
 
 export const NOW = Date.UTC(2026, 0, 15, 12);
 export const DAY = MILLISECONDS_PER_DAY;

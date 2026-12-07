@@ -1,2 +1,2 @@
-export { BallArena, type BallArenaProps } from "./BallArena";
-export type { Ball } from "./model";
+export { BallArena, type BallArenaProps } from "./BallArena.tsx";
+export type { Ball } from "./model/index.ts";
