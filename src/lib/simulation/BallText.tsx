@@ -1,20 +1,11 @@
 import type { Context } from "@b9g/crank";
-import {
-  type Ball,
-  calculateRadius,
-  formatDurationShort,
-  formatRelativeTimeShort,
-  isOverdue,
-  MILLISECONDS_PER_HOUR,
-  overdueBy,
-} from "../model/index.ts";
-import { getBallColors } from "./getBallColors.ts";
+import { type Ball, ageLabel, calculateRadius, isOverdue } from "../model/index.ts";
 import { ANIMATION_DURATIONS, BALL_TEXT_CONFIG } from "./config.ts";
 
 const LINE_HEIGHT = 1.2;
 
-function calculateTextSize(ball: Ball): number {
-  const radius = calculateRadius(ball);
+function calculateTextSize(ball: Ball, now: number): number {
+  const radius = calculateRadius(ball, now);
   const lines = ball.name.split("\n");
   const lineCount = lines.length;
   const longestLine = Math.max(...lines.map((line) => line.length), 1);
@@ -45,38 +36,14 @@ function calculateTextSize(ball: Ball): number {
   return Math.max(2, finalSize);
 }
 
-export const getTextAttrs = (d: Ball, isSelected: boolean) => ({
-  fill: getBallColors(d, isSelected).text,
-  fontSize: `${calculateTextSize(d)}px`,
-  fontWeight: "600",
-});
-
-export function showsAgeLabel(ball: Ball): boolean {
-  return (
-    calculateRadius(ball) >= BALL_TEXT_CONFIG.AGE_LABEL_MIN_RADIUS &&
-    // A ball bumped within the last hour reads "just now", which is noise
-    Date.now() - ball.lastBumped >= MILLISECONDS_PER_HOUR
-  );
-}
-
-// "3d ago" until the ball is due, "3d overdue" after that
-export function ageLabelText(ball: Ball): string {
-  if (!isOverdue(ball)) {
-    return formatRelativeTimeShort(ball.lastBumped);
-  }
-  const over = overdueBy(ball);
-  return over < MILLISECONDS_PER_HOUR
-    ? "due now"
-    : `${formatDurationShort(over)} overdue`;
-}
-
-export function renderBallText(ball: Ball) {
-  const fontSize = calculateTextSize(ball);
+export function renderBallText(ball: Ball, now: number) {
+  const fontSize = calculateTextSize(ball, now);
   const lines = ball.name.split("\n");
   const lineHeightPx = fontSize * LINE_HEIGHT;
 
-  const withAge = showsAgeLabel(ball);
-  const overdue = isOverdue(ball);
+  const label = ageLabel(ball, now);
+  const withAge = label !== null;
+  const overdue = isOverdue(ball, now);
   const ageSize = Math.max(
     BALL_TEXT_CONFIG.AGE_LABEL_MIN_SIZE,
     fontSize * BALL_TEXT_CONFIG.AGE_LABEL_SCALE,
@@ -111,7 +78,7 @@ export function renderBallText(ball: Ball) {
           : BALL_TEXT_CONFIG.AGE_LABEL_OPACITY
       };`}
     >
-      {ageLabelText(ball)}
+      {label}
     </tspan>,
   ];
 }
@@ -121,12 +88,15 @@ export function* BallText(
   this: Context,
   {
     ball,
+    now,
+    color,
     clipId,
-    isSelected,
   }: {
     ball: Ball;
+    now: number;
+    // Any CSS colour, used in the style
+    color: string;
     clipId: string;
-    isSelected: boolean;
   },
 ) {
   // Enter animation
@@ -147,17 +117,17 @@ export function* BallText(
     );
   });
 
-  for ({ ball, clipId, isSelected } of this) {
-    const attrs = getTextAttrs(ball, isSelected);
+  for ({ ball, now, color, clipId } of this) {
+    const fontSize = calculateTextSize(ball, now);
 
     yield (
       <text
         text-anchor="middle"
         dominant-baseline="central"
         clip-path={`url(#${clipId})`}
-        style={`pointer-events: none; fill: ${attrs.fill}; font-weight: ${attrs.fontWeight}; font-size: ${attrs.fontSize}; transition: fill ${ANIMATION_DURATIONS.COLOR_TRANSITION}ms ease-out, font-size ${ANIMATION_DURATIONS.RADIUS_TRANSITION}ms cubic-bezier(0.68, -0.55, 0.265, 1.55);`}
+        style={`pointer-events: none; fill: ${color}; font-weight: 600; font-size: ${fontSize}px; transition: fill ${ANIMATION_DURATIONS.COLOR_TRANSITION}ms ease-out, font-size ${ANIMATION_DURATIONS.RADIUS_TRANSITION}ms cubic-bezier(0.68, -0.55, 0.265, 1.55);`}
       >
-        {renderBallText(ball)}
+        {renderBallText(ball, now)}
       </text>
     );
   }

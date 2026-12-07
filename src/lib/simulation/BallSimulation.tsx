@@ -7,7 +7,9 @@ import {
   createForceSimulation,
   updateCollisionRadii,
 } from "./createForceSimulation.tsx";
-import { CRESCENT_CONFIG, GROWTH_REFRESH_INTERVAL } from "./config.ts";
+import { CRESCENT_CONFIG } from "./config.ts";
+import { type BallColorFunction, resolveBallColors } from "./colors.ts";
+import { refreshDelay } from "./refreshDelay.ts";
 import { updateCrescentAngle } from "./updateCrescentAngle.tsx";
 import { BallGroup } from "./BallGroup.tsx";
 import type { SimNode } from "./SimNode.ts";
@@ -19,12 +21,15 @@ export interface BallSimulationProps<T extends Ball> {
   selectedId?: string | null;
   onBallClick?: (ball: T) => void;
   onBackgroundClick?: () => void;
+  colors?: BallColorFunction<T>;
+  shadow?: boolean;
 }
 
 // A radius change between two renders larger than this means the ball was
-// bumped or its frequency was edited, and the simulation is restarted so the
-// other balls move out of the way. Growth over time changes the radius by a
-// fraction of a pixel per render.
+// bumped or its frequency was edited, or the page was hidden for a while,
+// and the simulation is restarted so the other balls move out of the way.
+// While the page is visible, growth over time changes the radius by about
+// VISIBLE_RADIUS_CHANGE (half a pixel) per render.
 const RADIUS_JUMP = 1;
 
 // Makes clipPath ids unique when several simulations are on one page
@@ -39,6 +44,8 @@ export function* BallSimulation<T extends Ball>(
     selectedId,
     onBallClick,
     onBackgroundClick,
+    colors,
+    shadow = true,
   }: BallSimulationProps<T>,
 ) {
   const clipIdPrefix = `balls-in-the-air-${++instanceCount}-clip-`;
@@ -182,14 +189,42 @@ export function* BallSimulation<T extends Ball>(
     crescentElements.set(id, el);
   };
 
-  // Re-renders periodically so the balls grow
-  const growthTimer = setInterval(() => {
-    // eslint-disable-next-line crank/prefer-refresh-callback
-    this.refresh();
-  }, GROWTH_REFRESH_INTERVAL);
+  // Re-renders when the next ball grows visibly, changes its age label or
+  // becomes overdue. Rescheduled on every render, so new props are taken
+  // into account. Positions do not depend on this: tick() writes them to
+  // the DOM directly.
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const clearRefreshTimer = () => {
+    clearTimeout(refreshTimer);
+    refreshTimer = undefined;
+  };
+
+  const scheduleRefresh = (now: number) => {
+    clearRefreshTimer();
+    // Nothing is drawn while the page is hidden; handleVisibilityChange
+    // re-renders when it is shown again
+    if (document.visibilityState === "hidden") return;
+    refreshTimer = setTimeout(() => {
+      refreshTimer = undefined;
+      // eslint-disable-next-line crank/prefer-refresh-callback
+      this.refresh();
+    }, refreshDelay(balls, now));
+  };
+
+  const handleVisibilityChange = () => {
+    if (document.visibilityState === "hidden") {
+      clearRefreshTimer();
+    } else {
+      // eslint-disable-next-line crank/prefer-refresh-callback
+      this.refresh();
+    }
+  };
+  document.addEventListener("visibilitychange", handleVisibilityChange);
 
   this.cleanup(() => {
-    clearInterval(growthTimer);
+    clearTimeout(refreshTimer);
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
     forceSimulation?.stop();
   });
 
@@ -203,8 +238,11 @@ export function* BallSimulation<T extends Ball>(
     selectedId,
     onBallClick,
     onBackgroundClick,
+    colors,
+    shadow = true,
   } of this) {
-    const changed = syncNodes(Date.now());
+    const now = Date.now();
+    const changed = syncNodes(now);
     const nodeList = [...nodes.values()];
 
     if (!forceSimulation || width !== prevWidth || height !== prevHeight) {
@@ -220,12 +258,14 @@ export function* BallSimulation<T extends Ball>(
       updateCollisionRadii(forceSimulation);
     }
 
+    scheduleRefresh(now);
+
     yield (
       <svg
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        style="width: 100%; height: 100%; font: 14px sans-serif;"
+        style="width: 100%; height: 100%;"
         onclick={() => {
           if (!justClickedBall) {
             onBackgroundClick?.();
@@ -234,15 +274,19 @@ export function* BallSimulation<T extends Ball>(
       >
         {balls.map((ball) => {
           const node = nodes.get(ball.id)!;
+          const isSelected = ball.id === selectedId;
           return (
             <BallGroup
               key={ball.id}
               ball={ball}
+              now={now}
+              colors={resolveBallColors(ball, isSelected, now, colors)}
+              shadow={shadow}
               x={node.x ?? 0}
               y={node.y ?? 0}
               crescentAngle={node.crescent.angle}
               clipId={node.clipId}
-              isSelected={ball.id === selectedId}
+              isSelected={isSelected}
               onRegister={handleBallRegister}
               onRegisterCrescent={handleCrescentRegister}
             />

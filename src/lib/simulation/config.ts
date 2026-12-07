@@ -8,8 +8,6 @@ export const CRESCENT_CONFIG = {
 } as const;
 
 export const BALL_TEXT_CONFIG = {
-  // Balls with at least this radius also show when they were last bumped
-  AGE_LABEL_MIN_RADIUS: 80,
   AGE_LABEL_SCALE: 0.5,
   AGE_LABEL_MIN_SIZE: 6,
   AGE_LABEL_OPACITY: 0.6,
@@ -34,5 +32,10 @@ export const SIMULATION_CONFIG = {
   CRESCENT_MAX_SPEED: 0.3,
 } as const;
 
-// How often the simulation re-renders so that balls grow (ms)
-export const GROWTH_REFRESH_INTERVAL = 300;
+// Bounds on the time until the next re-render for growth and age labels
+// (ms). The upper bound is a safety net; the next visible change of every
+// ball is computed by nextVisibleChange.
+export const REFRESH_DELAY = {
+  MIN: 1000,
+  MAX: 60 * 60 * 1000,
+} as const;

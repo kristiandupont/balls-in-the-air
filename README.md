@@ -30,8 +30,43 @@ import { BallArena, type Ball } from "balls-in-the-air";
   selectedId={selectedId} // optional: draws this ball as selected
   onBallClick={(ball) => openDialog(ball)} // receives your object
   onBackgroundClick={() => closeDialog()} // optional
+  colors={(ball, { selected, overdue }) => colorsFor(ball)} // optional, see below
+  shadow={false} // optional, default true: a drop shadow around each ball
 />;
 ```
+
+The arena sets no font family, so the text uses the font of the element it is in. The font size of each ball's text is computed from the ball's radius.
+
+### Colours
+
+`colors` is called for every ball on every render, with your object and `{ selected, overdue }`, where `overdue` is `isOverdue(ball)`. It returns a `BallColors` object:
+
+- `surface`: the ball's face
+- `stroke`: the outline, and the crescent inside it at 15% opacity
+- `text`: the name and the age label
+
+Without `colors`, the arena uses `defaultBallColors`: the ball's `hue` on white, and on a light tint of the hue when overdue. The values are put into inline styles unchanged, so any CSS colour works, including `var(--name)` and `currentColor`. Colour changes are animated with CSS transitions, also when only the value of a CSS variable changes.
+
+```tsx
+import { BallArena, defaultBallColors, type BallColors } from "balls-in-the-air";
+
+// Greys, with one accent colour for overdue balls
+const colors = (ball, { selected, overdue }): BallColors => ({
+  surface: "var(--bg)",
+  stroke: overdue ? "var(--accent)" : selected ? "var(--fg)" : "var(--grey)",
+  text: overdue ? "var(--accent)" : "var(--fg)",
+});
+
+// Or change only part of the default
+const tinted = (ball, state) => ({
+  ...defaultBallColors(ball, state),
+  surface: "transparent",
+});
+```
+
+### Updates
+
+The arena re-renders on its own only when a ball will look different: when its radius has grown by half a pixel, when its age label ("3d ago") changes, or when it becomes overdue. It sets one timer for the earliest of these, and none while the page is hidden. Rendering it with a new `balls` list updates the radius and colours immediately.
 
 A `Ball` has `id`, `name`, `lastBumped` (a timestamp), `frequencyDays`, and optionally `hue` (0–360) and `textScale` (0.5–2). The arena never modifies the objects it is given, and keeps each ball's position across re-renders by `id`. To bump a ball, set its `lastBumped` to `Date.now()` and render the arena with the new list.
 
@@ -43,6 +78,8 @@ import {
   overdueBalls, // the overdue balls, longest overdue first
   nextDueTime, // when the next ball becomes overdue, for a single timer
   bumpStats, // count, average and longest interval, on-time and late bumps
+  ageLabel, // the label under a ball's name, or null when none is shown
+  nextVisibleChange, // when a ball next looks different
 } from "balls-in-the-air/model";
 ```
 

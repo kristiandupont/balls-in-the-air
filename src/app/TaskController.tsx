@@ -74,7 +74,9 @@ export function* TaskController(this: Context) {
 
     yield (
       <>
-        <div style="width: 100%; height: 100%; position: relative; z-index: 10;">
+        {/* The arena uses the page's font; the balls have always been drawn
+            in the browser's generic sans-serif */}
+        <div style="width: 100%; height: 100%; position: relative; z-index: 10; font: 14px sans-serif;">
           <BallArena
             balls={balls}
             selectedId={selectedBallId}

@@ -2,12 +2,16 @@ import type { Context } from "@b9g/crank";
 import { type Ball, calculateRadius } from "../model/index.ts";
 import { BallText } from "./BallText.tsx";
 import { BallCircle } from "./BallCircle.tsx";
+import type { BallColors } from "./colors.ts";
 
 // Individual ball group component
 export function* BallGroup(
   this: Context,
   {
     ball,
+    now,
+    colors,
+    shadow,
     x,
     y,
     crescentAngle,
@@ -17,6 +21,10 @@ export function* BallGroup(
     onRegisterCrescent,
   }: {
     ball: Ball;
+    // Time of this render; radius and age label are computed for it
+    now: number;
+    colors: BallColors;
+    shadow: boolean;
     // Position at render time; the simulation updates it between renders
     x: number;
     y: number;
@@ -32,6 +40,9 @@ export function* BallGroup(
 
   for ({
     ball,
+    now,
+    colors,
+    shadow,
     x,
     y,
     crescentAngle,
@@ -55,15 +66,18 @@ export function* BallGroup(
         }}
       >
         <clipPath id={clipId}>
-          <circle r={calculateRadius(ball)} />
+          <circle r={calculateRadius(ball, now)} />
         </clipPath>
         <BallCircle
           ball={ball}
+          now={now}
+          colors={colors}
+          shadow={shadow}
           crescentAngle={crescentAngle}
           isSelected={isSelected}
           onRegisterCrescent={onRegisterCrescent}
         />
-        <BallText ball={ball} clipId={clipId} isSelected={isSelected} />
+        <BallText ball={ball} now={now} color={colors.text} clipId={clipId} />
       </g>
     );
   }

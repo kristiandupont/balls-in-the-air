@@ -3,6 +3,7 @@
 import "./style.css";
 import { renderer } from "@b9g/crank/dom";
 import { TaskController } from "./TaskController";
+import { exportBalls } from "./storage";
 import type { Context } from "@b9g/crank";
 
 function* Home(this: Context) {
@@ -50,6 +51,9 @@ function* Home(this: Context) {
               onclick={hideHelpCard}
             >
               Got it
+            </button>
+            <button class="help-export" onclick={exportBalls}>
+              Export JSON
             </button>
           </div>
         </div>

@@ -5,3 +5,5 @@ export * from "./frequency.ts";
 export * from "./formatTime.ts";
 export * from "./overdue.ts";
 export * from "./history.ts";
+export * from "./ageLabel.ts";
+export * from "./nextVisibleChange.ts";

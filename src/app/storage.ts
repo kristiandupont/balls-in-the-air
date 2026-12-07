@@ -74,6 +74,36 @@ export function loadBalls(): Ball[] {
   return DEFAULT_BALLS;
 }
 
+// Everything the app stores, in the shape written by exportBalls:
+// { app, version, exportedAt, balls }. Each ball has id, name, lastBumped
+// (ms since the epoch) and frequencyDays, and hue and textScale when they
+// were set. Only the latest bump is kept; there is no bump history.
+export interface BallsExport {
+  app: "balls-in-the-air";
+  version: 1;
+  exportedAt: string; // ISO 8601
+  balls: Ball[];
+}
+
+// Downloads the stored balls as a JSON file
+export function exportBalls(): void {
+  const data: BallsExport = {
+    app: "balls-in-the-air",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    balls: loadBalls(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `balls-in-the-air-${data.exportedAt.slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 export function saveBalls(balls: Ball[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(balls));

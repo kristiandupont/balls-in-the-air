@@ -1,35 +1,36 @@
 import type { Context } from "@b9g/crank";
 import { type Ball, calculateRadius } from "../model/index.ts";
-import { getBallColors } from "./getBallColors.ts";
+import type { BallColors } from "./colors.ts";
 import { ANIMATION_DURATIONS, CRESCENT_CONFIG } from "./config.ts";
 
-export const getCircleAttrs = (d: Ball, isSelected: boolean) => ({
-  r: calculateRadius(d),
-  fill: getBallColors(d, isSelected).surface,
-  stroke: getBallColors(d, isSelected).stroke,
-  strokeWidth: isSelected ? 6 : 4,
-});
+const RADIUS_TRANSITION = `r ${ANIMATION_DURATIONS.RADIUS_TRANSITION}ms cubic-bezier(0.68, -0.55, 0.265, 1.55)`;
+const colorTransition = (property: string) =>
+  `${property} ${ANIMATION_DURATIONS.COLOR_TRANSITION}ms ease-out`;
 
 // Individual ball circle component with enter/exit animations
 export function* BallCircle(
   this: Context,
   {
     ball,
+    now,
+    colors,
+    shadow,
     crescentAngle,
     isSelected,
     onRegisterCrescent,
   }: {
     ball: Ball;
+    now: number;
+    colors: BallColors;
+    shadow: boolean;
     crescentAngle: number;
     isSelected: boolean;
     onRegisterCrescent: (id: string, el: SVGCircleElement) => void;
   },
 ) {
-  let prevAttrs = getCircleAttrs(ball, isSelected);
-
   // Enter animation
   this.schedule(async (g: SVGGElement) => {
-    const targetR = getCircleAttrs(ball, isSelected).r;
+    const targetR = calculateRadius(ball, now);
     const circles = g.querySelectorAll("circle");
     circles.forEach((circle) => {
       circle.style.transition = "none";
@@ -37,7 +38,7 @@ export function* BallCircle(
     });
     void g.getBoundingClientRect(); // force reflow
     circles.forEach((circle, i) => {
-      circle.style.transition = `r ${ANIMATION_DURATIONS.RADIUS_TRANSITION}ms cubic-bezier(0.68, -0.55, 0.265, 1.55)`;
+      circle.style.transition = RADIUS_TRANSITION;
       if (i === 0) {
         // Outer border circle
         circle.setAttribute("r", String(targetR));
@@ -70,50 +71,47 @@ export function* BallCircle(
     );
   });
 
-  for ({ ball, crescentAngle, isSelected, onRegisterCrescent } of this) {
-    const attrs = getCircleAttrs(ball, isSelected);
-    const radius = attrs.r;
-    const colors = getBallColors(ball, isSelected);
+  for ({
+    ball,
+    now,
+    colors,
+    shadow,
+    crescentAngle,
+    isSelected,
+    onRegisterCrescent,
+  } of this) {
+    const radius = calculateRadius(ball, now);
+    const strokeWidth = isSelected ? 6 : 4;
 
     // Offset at render time; the simulation tick updates it between renders
     const offsetDistance = radius * CRESCENT_CONFIG.OFFSET_DISTANCE;
     const offsetX = Math.cos(crescentAngle) * offsetDistance;
     const offsetY = Math.sin(crescentAngle) * offsetDistance;
 
-    // Handle updates with transitions
-    if (
-      attrs.r !== prevAttrs.r ||
-      attrs.stroke !== prevAttrs.stroke ||
-      attrs.strokeWidth !== prevAttrs.strokeWidth
-    ) {
-      // Transition will be handled by CSS
-      prevAttrs = attrs;
-    }
-
+    // Colours are set in the style rather than as presentation attributes,
+    // so that values such as var(--name) are resolved by CSS in every
+    // browser. Transitions run on the resolved colours.
     yield (
       <g>
         {/* Outer border circle */}
         <circle
           r={radius}
-          fill={colors.surface}
-          stroke={attrs.stroke}
-          stroke-width={attrs.strokeWidth}
-          style={`filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.5)); transition: r ${ANIMATION_DURATIONS.RADIUS_TRANSITION}ms cubic-bezier(0.68, -0.55, 0.265, 1.55), fill ${ANIMATION_DURATIONS.COLOR_TRANSITION}ms ease-out, stroke ${ANIMATION_DURATIONS.COLOR_TRANSITION}ms ease-out, stroke-width ${ANIMATION_DURATIONS.COLOR_TRANSITION}ms ease-out;`}
+          style={`fill: ${colors.surface}; stroke: ${colors.stroke}; stroke-width: ${strokeWidth}px;${
+            shadow ? " filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.5));" : ""
+          } transition: ${RADIUS_TRANSITION}, ${colorTransition("fill")}, ${colorTransition("stroke")}, ${colorTransition("stroke-width")};`}
         />
-        {/* Moon base circle - same hue as border, slightly darker */}
+        {/* Moon base circle - same colour as the border, mostly transparent */}
         <circle
           r={radius * CRESCENT_CONFIG.MOON_BASE_SCALE}
-          fill={colors.stroke}
           opacity={CRESCENT_CONFIG.MOON_OPACITY}
-          style={`transition: r ${ANIMATION_DURATIONS.RADIUS_TRANSITION}ms cubic-bezier(0.68, -0.55, 0.265, 1.55);`}
+          style={`fill: ${colors.stroke}; transition: ${RADIUS_TRANSITION};`}
         />
-        {/* Inner white circle - offset to create crescent effect */}
+        {/* Inner circle in the surface colour - offset to create the crescent */}
         <circle
           cx={offsetX}
           cy={offsetY}
           r={radius * CRESCENT_CONFIG.INNER_CIRCLE_SCALE}
-          fill={colors.surface}
-          style={`transition: r ${ANIMATION_DURATIONS.RADIUS_TRANSITION}ms cubic-bezier(0.68, -0.55, 0.265, 1.55), fill ${ANIMATION_DURATIONS.COLOR_TRANSITION}ms ease-out;`}
+          style={`fill: ${colors.surface}; transition: ${RADIUS_TRANSITION}, ${colorTransition("fill")};`}
           ref={(el: SVGCircleElement | null) => {
             if (el) {
               onRegisterCrescent(ball.id, el);

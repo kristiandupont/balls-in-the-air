@@ -1,7 +1,7 @@
 {
   "name": "balls-in-the-air",
   "private": false,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Recurring tasks drawn as balls that grow until you bump them. Crank components and the logic behind them.",
   "license": "MIT",
   "repository": {
