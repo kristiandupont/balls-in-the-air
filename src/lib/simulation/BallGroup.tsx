@@ -11,7 +11,7 @@ export function* BallGroup(
     ball,
     now,
     colors,
-    shadow,
+    shadowFilterId,
     x,
     y,
     crescentAngle,
@@ -24,7 +24,8 @@ export function* BallGroup(
     // Time of this render; radius and age label are computed for it
     now: number;
     colors: BallColors;
-    shadow: boolean;
+    // Id of the drop shadow <filter>, or null for no shadow
+    shadowFilterId: string | null;
     // Position at render time; the simulation updates it between renders
     x: number;
     y: number;
@@ -42,7 +43,7 @@ export function* BallGroup(
     ball,
     now,
     colors,
-    shadow,
+    shadowFilterId,
     x,
     y,
     crescentAngle,
@@ -72,7 +73,7 @@ export function* BallGroup(
           ball={ball}
           now={now}
           colors={colors}
-          shadow={shadow}
+          shadowFilterId={shadowFilterId}
           crescentAngle={crescentAngle}
           isSelected={isSelected}
           onRegisterCrescent={onRegisterCrescent}

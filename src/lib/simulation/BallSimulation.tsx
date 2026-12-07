@@ -48,7 +48,9 @@ export function* BallSimulation<T extends Ball>(
     shadow = true,
   }: BallSimulationProps<T>,
 ) {
-  const clipIdPrefix = `balls-in-the-air-${++instanceCount}-clip-`;
+  const idPrefix = `balls-in-the-air-${++instanceCount}`;
+  const clipIdPrefix = `${idPrefix}-clip-`;
+  const shadowFilterId = `${idPrefix}-shadow`;
   let clipIdCount = 0;
 
   const nodes = new Map<string, SimNode<T>>();
@@ -272,6 +274,30 @@ export function* BallSimulation<T extends Ball>(
           }
         }}
       >
+        {shadow && (
+          <defs>
+            {/* Draws the same pixels as the CSS drop-shadow(0 0 5px rgba(0,
+                0, 0, 0.5)) used before 1.1.1; in drop-shadow() the length is
+                the standard deviation. The region extends half the ball's
+                size beyond it on each side (20px at the minimum radius), more
+                than the 3 standard deviations the blur reaches. */}
+            <filter
+              id={shadowFilterId}
+              x="-50%"
+              y="-50%"
+              width="200%"
+              height="200%"
+            >
+              <feDropShadow
+                dx="0"
+                dy="0"
+                stdDeviation="5"
+                flood-color="rgb(0 0 0)"
+                flood-opacity="0.5"
+              />
+            </filter>
+          </defs>
+        )}
         {balls.map((ball) => {
           const node = nodes.get(ball.id)!;
           const isSelected = ball.id === selectedId;
@@ -281,7 +307,7 @@ export function* BallSimulation<T extends Ball>(
               ball={ball}
               now={now}
               colors={resolveBallColors(ball, isSelected, now, colors)}
-              shadow={shadow}
+              shadowFilterId={shadow ? shadowFilterId : null}
               x={node.x ?? 0}
               y={node.y ?? 0}
               crescentAngle={node.crescent.angle}

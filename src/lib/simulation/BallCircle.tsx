@@ -14,7 +14,7 @@ export function* BallCircle(
     ball,
     now,
     colors,
-    shadow,
+    shadowFilterId,
     crescentAngle,
     isSelected,
     onRegisterCrescent,
@@ -22,7 +22,8 @@ export function* BallCircle(
     ball: Ball;
     now: number;
     colors: BallColors;
-    shadow: boolean;
+    // Id of the drop shadow <filter>, or null for no shadow
+    shadowFilterId: string | null;
     crescentAngle: number;
     isSelected: boolean;
     onRegisterCrescent: (id: string, el: SVGCircleElement) => void;
@@ -75,7 +76,7 @@ export function* BallCircle(
     ball,
     now,
     colors,
-    shadow,
+    shadowFilterId,
     crescentAngle,
     isSelected,
     onRegisterCrescent,
@@ -90,14 +91,16 @@ export function* BallCircle(
 
     // Colours are set in the style rather than as presentation attributes,
     // so that values such as var(--name) are resolved by CSS in every
-    // browser. Transitions run on the resolved colours.
+    // browser. Transitions run on the resolved colours. The shadow is an SVG
+    // filter referenced by url(): WebKit does not apply CSS filter functions
+    // such as drop-shadow() to elements inside an <svg>.
     yield (
       <g>
         {/* Outer border circle */}
         <circle
           r={radius}
           style={`fill: ${colors.surface}; stroke: ${colors.stroke}; stroke-width: ${strokeWidth}px;${
-            shadow ? " filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.5));" : ""
+            shadowFilterId ? ` filter: url(#${shadowFilterId});` : ""
           } transition: ${RADIUS_TRANSITION}, ${colorTransition("fill")}, ${colorTransition("stroke")}, ${colorTransition("stroke-width")};`}
         />
         {/* Moon base circle - same colour as the border, mostly transparent */}

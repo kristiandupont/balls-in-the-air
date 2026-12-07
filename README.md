@@ -31,7 +31,7 @@ import { BallArena, type Ball } from "balls-in-the-air";
   onBallClick={(ball) => openDialog(ball)} // receives your object
   onBackgroundClick={() => closeDialog()} // optional
   colors={(ball, { selected, overdue }) => colorsFor(ball)} // optional, see below
-  shadow={false} // optional, default true: a drop shadow around each ball
+  shadow={false} // optional, default true: a drop shadow around each ball (an SVG filter, so it also works in WebKit)
 />;
 ```
 
