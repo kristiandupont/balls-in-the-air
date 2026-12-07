@@ -4,7 +4,7 @@ import {
   MILLISECONDS_PER_DAY,
   MIN_BALL_RADIUS,
   TARGET_BALL_RADIUS,
-} from "./model";
+} from "balls-in-the-air/model";
 
 // Shape of balls stored by earlier versions: growthRate came before
 // frequencyDays, and simulation positions (x, y, vx, ...) were saved too.

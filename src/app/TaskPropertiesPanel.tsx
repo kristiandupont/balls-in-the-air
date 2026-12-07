@@ -14,7 +14,7 @@ import {
   overdueBy,
   splitFrequency,
   TARGET_BALL_RADIUS,
-} from "./model";
+} from "balls-in-the-air/model";
 import { InfoHover } from "./InfoHover";
 
 interface TaskPropertiesPanelProps {

@@ -1,5 +1,7 @@
 import type { Context } from "@b9g/crank";
-import * as d3 from "d3";
+import { drag as d3Drag } from "d3-drag";
+import { select } from "d3-selection";
+import type { Simulation } from "d3-force";
 import { type Ball, calculateRadius } from "../model";
 import {
   createForceSimulation,
@@ -10,7 +12,7 @@ import { updateCrescentAngle } from "./updateCrescentAngle";
 import { BallGroup } from "./BallGroup";
 import type { SimNode } from "./SimNode";
 
-export interface TaskSimulationProps<T extends Ball> {
+export interface BallSimulationProps<T extends Ball> {
   balls: T[];
   width: number;
   height: number;
@@ -28,7 +30,7 @@ const RADIUS_JUMP = 1;
 // Makes clipPath ids unique when several simulations are on one page
 let instanceCount = 0;
 
-export function* TaskSimulation<T extends Ball>(
+export function* BallSimulation<T extends Ball>(
   this: Context,
   {
     balls,
@@ -37,7 +39,7 @@ export function* TaskSimulation<T extends Ball>(
     selectedId,
     onBallClick,
     onBackgroundClick,
-  }: TaskSimulationProps<T>,
+  }: BallSimulationProps<T>,
 ) {
   const clipIdPrefix = `balls-in-the-air-${++instanceCount}-clip-`;
   let clipIdCount = 0;
@@ -45,7 +47,7 @@ export function* TaskSimulation<T extends Ball>(
   const nodes = new Map<string, SimNode<T>>();
   const ballElements = new Map<string, SVGGElement>();
   const crescentElements = new Map<string, SVGCircleElement>();
-  let forceSimulation: d3.Simulation<SimNode, undefined> | null = null;
+  let forceSimulation: Simulation<SimNode, undefined> | null = null;
   let isDragging = false;
   let dragDistance = 0;
   let dragStartTime = 0;
@@ -126,8 +128,7 @@ export function* TaskSimulation<T extends Ball>(
     }
   };
 
-  const drag = d3
-    .drag<SVGGElement, SimNode<T>>()
+  const drag = d3Drag<SVGGElement, SimNode<T>>()
     .on("start", function (_event, d) {
       isDragging = false;
       dragDistance = 0;
@@ -174,7 +175,7 @@ export function* TaskSimulation<T extends Ball>(
     const node = nodes.get(id);
     if (!node) return;
     ballElements.set(id, el);
-    d3.select<SVGGElement, SimNode<T>>(el).datum(node).call(drag);
+    select<SVGGElement, SimNode<T>>(el).datum(node).call(drag);
   };
 
   const handleCrescentRegister = (id: string, el: SVGCircleElement) => {

@@ -1,6 +1,6 @@
 import type { Context } from "@b9g/crank";
 import type { Ball } from "./model";
-import { TaskSimulation } from "./TaskSimulation/TaskSimulation";
+import { BallSimulation } from "./simulation/BallSimulation";
 
 export interface BallArenaProps<T extends Ball> {
   balls: T[];
@@ -48,7 +48,7 @@ export function* BallArena<T extends Ball>(
           }
         }}
       >
-        <TaskSimulation
+        <BallSimulation
           balls={balls}
           width={dimensions.width}
           height={dimensions.height}

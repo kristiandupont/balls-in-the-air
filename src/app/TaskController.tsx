@@ -1,7 +1,7 @@
 import type { Context } from "@b9g/crank";
-import { DEFAULT_FREQUENCY_DAYS, type Ball } from "./model";
+import { BallArena } from "balls-in-the-air";
+import { DEFAULT_FREQUENCY_DAYS, type Ball } from "balls-in-the-air/model";
 import { loadBalls, saveBalls } from "./storage";
-import { BallArena } from "./BallArena";
 import { TaskPropertiesPanel } from "./TaskPropertiesPanel";
 
 // Holds the app's balls and selection, stores changes in localStorage, and

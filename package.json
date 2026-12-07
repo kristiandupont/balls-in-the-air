@@ -2,26 +2,56 @@
   "name": "balls-in-the-air",
   "private": true,
   "version": "0.0.0",
+  "description": "Recurring tasks drawn as balls that grow until you bump them. Crank components and the logic behind them.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kristiandupont/balls-in-the-air.git"
+  },
   "type": "module",
+  "sideEffects": false,
+  "types": "./dist-lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist-lib/index.d.ts",
+      "import": "./dist-lib/index.js"
+    },
+    "./model": {
+      "types": "./dist-lib/model/index.d.ts",
+      "import": "./dist-lib/model/index.js"
+    }
+  },
+  "files": [
+    "dist-lib"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "lint": "oxlint --type-aware",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
+    "prepack": "npm run build:lib"
+  },
+  "dependencies": {
+    "d3-drag": "^3.0.1",
+    "d3-force": "^3.0.1",
+    "d3-selection": "^3.0.1"
+  },
+  "peerDependencies": {
+    "@b9g/crank": "^0.7.1"
   },
   "devDependencies": {
+    "@b9g/crank": "^0.7.14",
     "@tsconfig/recommended": "^1.0.10",
-    "@types/d3": "^7.4.3",
+    "@types/d3-drag": "^3.0.7",
+    "@types/d3-force": "^3.0.10",
+    "@types/d3-selection": "^3.0.14",
     "eslint-plugin-crank": "^0.2.2",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2",
     "vite": "^7.1.7",
     "vitest": "^5.1.2"
-  },
-  "dependencies": {
-    "@b9g/crank": "^0.7.1",
-    "d3": "^7.9.0"
   }
 }

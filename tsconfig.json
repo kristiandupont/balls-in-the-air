@@ -22,6 +22,12 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
 
+    /* The app imports the library by its package name, like other hosts do */
+    "paths": {
+      "balls-in-the-air": ["./src/lib/index.ts"],
+      "balls-in-the-air/model": ["./src/lib/model/index.ts"]
+    },
+
     /* Crank */
     "jsx": "react-jsx",
     "jsxImportSource": "@b9g/crank"

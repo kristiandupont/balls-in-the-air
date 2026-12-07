@@ -1,4 +1,4 @@
-import type { SimulationNodeDatum } from "d3";
+import type { SimulationNodeDatum } from "d3-force";
 import type { Ball } from "../model";
 
 // One node in the force simulation. d3 writes x, y, vx, vy, fx and fy on

@@ -1,4 +1,12 @@
-import * as d3 from "d3";
+import {
+  type ForceCollide,
+  type Simulation,
+  forceCollide,
+  forceManyBody,
+  forceSimulation,
+  forceX,
+  forceY,
+} from "d3-force";
 import { SIMULATION_CONFIG } from "./config";
 import type { SimNode } from "./SimNode";
 
@@ -41,21 +49,20 @@ export function createForceSimulation(
   width: number,
   height: number,
   tickFn: () => void,
-): d3.Simulation<SimNode, undefined> {
-  return d3
-    .forceSimulation(nodes)
-    .force("collision", d3.forceCollide<SimNode>().radius(collisionRadius))
+): Simulation<SimNode, undefined> {
+  return forceSimulation(nodes)
+    .force("collision", forceCollide<SimNode>().radius(collisionRadius))
     .force(
       "x",
-      d3.forceX(width / 2).strength(SIMULATION_CONFIG.CENTER_STRENGTH),
+      forceX(width / 2).strength(SIMULATION_CONFIG.CENTER_STRENGTH),
     )
     .force(
       "y",
-      d3.forceY(height / 2).strength(SIMULATION_CONFIG.CENTER_STRENGTH),
+      forceY(height / 2).strength(SIMULATION_CONFIG.CENTER_STRENGTH),
     )
     .force(
       "charge",
-      d3.forceManyBody<SimNode>().strength(SIMULATION_CONFIG.CHARGE_STRENGTH),
+      forceManyBody<SimNode>().strength(SIMULATION_CONFIG.CHARGE_STRENGTH),
     )
     .force("boundary", boundaryForce(width, height))
     .alpha(1)
@@ -67,9 +74,9 @@ export function createForceSimulation(
 // forceCollide reads radii only when it is initialized, so it has to be told
 // when balls have grown
 export function updateCollisionRadii(
-  simulation: d3.Simulation<SimNode, undefined>,
+  simulation: Simulation<SimNode, undefined>,
 ): void {
   simulation
-    .force<d3.ForceCollide<SimNode>>("collision")
+    .force<ForceCollide<SimNode>>("collision")
     ?.radius(collisionRadius);
 }
