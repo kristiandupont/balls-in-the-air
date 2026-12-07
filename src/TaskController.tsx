@@ -98,9 +98,9 @@ export function* TaskController(
   for ({ width, height } of this) {
     yield (
       <>
-        <div class="w-full h-full relative">
+        <div style="width: 100%; height: 100%; position: relative;">
           {/* Simulation */}
-          <div class="w-full h-full relative z-10">
+          <div style="width: 100%; height: 100%; position: relative; z-index: 10;">
             <TaskSimulation
               balls={balls}
               width={width}
@@ -124,7 +124,7 @@ export function* TaskController(
 
         {/* Add button */}
         <button
-          class="fixed right-6 bottom-6 w-16 h-16 bg-gray-100 text-gray-500 rounded-full hover:bg-gray-300 cursor-pointer transition-colors shadow flex items-center justify-center z-50"
+          class="add-button"
           onclick={handleAdd}
           title="Add New Task"
         >

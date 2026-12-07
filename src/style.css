@@ -1,1 +1,439 @@
-@import "tailwindcss";
+/* Colour values are the Tailwind v4 palette the app used before */
+:root {
+  --gray-50: oklch(98.5% 0.002 247.839);
+  --gray-100: oklch(96.7% 0.003 264.542);
+  --gray-200: oklch(92.8% 0.006 264.531);
+  --gray-300: oklch(87.2% 0.01 258.338);
+  --gray-400: oklch(70.7% 0.022 261.325);
+  --gray-500: oklch(55.1% 0.027 264.364);
+  --gray-600: oklch(44.6% 0.03 256.802);
+  --gray-700: oklch(37.3% 0.034 259.733);
+  --gray-800: oklch(27.8% 0.033 256.848);
+  --gray-900: oklch(21% 0.034 264.665);
+  --red-600: oklch(57.7% 0.245 27.325);
+  --red-700: oklch(50.5% 0.213 27.518);
+  --red-800: oklch(44.4% 0.177 26.899);
+  --blue-500: oklch(62.3% 0.214 259.815);
+  --blue-700: oklch(48.8% 0.243 264.376);
+  --pink-200: oklch(89.9% 0.061 343.231);
+  --pink-600: oklch(59.2% 0.249 0.584);
+
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1),
+    0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --focus-ring: 0 0 0 2px var(--blue-500);
+}
+
+/* Reset */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  line-height: 1.5;
+  font-family:
+    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+svg {
+  display: block;
+  vertical-align: middle;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* App shell */
+.app {
+  height: 100vh;
+  width: 100vw;
+  background-color: white;
+  overflow: hidden;
+}
+
+.help-button {
+  position: absolute;
+  top: 1rem;
+  left: 1.5rem;
+  z-index: 20;
+  border-radius: 9999px;
+  color: var(--pink-200);
+  font-size: 4.5rem;
+  line-height: 1;
+  font-weight: 900;
+  cursor: pointer;
+  transition: color 500ms var(--ease);
+}
+
+.help-button:hover {
+  color: var(--pink-600);
+}
+
+.help-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgb(0 0 0 / 0.5);
+}
+
+.help-card {
+  max-width: 28rem;
+  margin: 0 1rem;
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  background-color: white;
+  color: var(--gray-900);
+  box-shadow: var(--shadow-xl);
+}
+
+.help-card h2 {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  line-height: calc(2 / 1.5);
+  font-weight: 700;
+}
+
+.help-card p {
+  margin-bottom: 1rem;
+}
+
+.help-card a {
+  color: var(--blue-500);
+}
+
+.help-card a:hover {
+  color: var(--blue-700);
+}
+
+.help-card button {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
+  background-color: var(--gray-900);
+  color: white;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease);
+}
+
+.help-card button:hover {
+  background-color: var(--gray-700);
+}
+
+.background-title {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.background-title h1 {
+  font-size: 16vw;
+  font-weight: 900;
+  color: var(--gray-100);
+  letter-spacing: -0.07em;
+}
+
+.add-button {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 9999px;
+  background-color: var(--gray-100);
+  color: var(--gray-500);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease);
+}
+
+.add-button:hover {
+  background-color: var(--gray-300);
+}
+
+/* Shared controls */
+.input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--gray-300);
+  border-radius: 0.5rem;
+}
+
+.input:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.button {
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--gray-300);
+  border-radius: 0.25rem;
+  background-color: var(--gray-50);
+  box-shadow: var(--shadow);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease);
+}
+
+.button:hover {
+  border-color: var(--gray-400);
+}
+
+.button-danger {
+  margin-top: auto;
+  border-color: var(--red-700);
+  color: var(--red-700);
+}
+
+.button-danger:hover {
+  border-color: var(--red-800);
+}
+
+.icon-button {
+  flex-shrink: 0;
+  padding: 0.25rem;
+  color: var(--gray-400);
+  cursor: pointer;
+  transition: color 150ms var(--ease);
+}
+
+.icon-button:hover {
+  color: var(--gray-700);
+}
+
+/* Properties panel */
+.panel {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 20rem;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--gray-100);
+  border-radius: 0.5rem;
+  background-color: white;
+  box-shadow: var(--shadow);
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.panel-name {
+  flex: 1;
+  font-weight: 500;
+  color: var(--gray-900);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.panel-name-input {
+  flex: 1;
+  resize: none;
+}
+
+.panel-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.panel-last-bumped {
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+  color: var(--gray-700);
+}
+
+.panel-due {
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+  color: var(--gray-500);
+}
+
+.panel-due.is-overdue {
+  font-weight: 500;
+  color: var(--red-600);
+}
+
+.panel-meta {
+  font-size: 0.75rem;
+  line-height: calc(1 / 0.75);
+  color: var(--gray-400);
+}
+
+.panel-divider {
+  border: 0;
+  border-top: 1px solid var(--gray-200);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+  font-weight: 500;
+  color: var(--gray-700);
+}
+
+.field-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.frequency-amount {
+  width: 6rem;
+}
+
+.frequency-unit {
+  flex: 1;
+  background-color: white;
+  cursor: pointer;
+}
+
+.date-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.date-row p {
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+  color: var(--gray-600);
+}
+
+.date-row button {
+  opacity: 0;
+  color: var(--gray-400);
+  transition:
+    opacity 150ms var(--ease),
+    color 150ms var(--ease);
+}
+
+.date-row:hover button {
+  opacity: 1;
+}
+
+.date-row button:hover {
+  color: var(--gray-600);
+}
+
+.range {
+  width: 100%;
+}
+
+.hue-slider {
+  height: 0.5rem;
+  border-radius: 0.5rem;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Info tooltip */
+.info-hover {
+  position: relative;
+  display: inline-block;
+}
+
+.info-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--gray-400);
+  border-radius: 9999px;
+  color: var(--gray-400);
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  font-size: 0.75rem;
+  line-height: calc(1 / 0.75);
+}
+
+.info-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 50;
+  width: 16rem;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  transform: translateX(-50%);
+  border-radius: 0.5rem;
+  background-color: var(--gray-800);
+  color: white;
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+  box-shadow: var(--shadow-lg);
+}
+
+.info-tooltip-body {
+  position: relative;
+}
+
+.info-tooltip-arrow {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid var(--gray-800);
+}

@@ -162,8 +162,8 @@ export function* TaskPropertiesPanel(
         : `Due in ${formatDuration(remaining)}`;
 
     yield (
-      <div class="fixed right-6 top-6 w-80 bg-white rounded-lg shadow border border-gray-100 p-6 flex flex-col gap-4 max-h-[calc(100vh-3rem)] overflow-y-auto z-50">
-        <div class="flex items-start gap-2">
+      <div class="panel">
+        <div class="panel-header">
           {isEditing ? (
             <textarea
               value={draftName}
@@ -178,16 +178,16 @@ export function* TaskPropertiesPanel(
               }}
               oninput={handleNameInput}
               onblur={handleNameBlur}
-              class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              class="input panel-name-input"
             />
           ) : (
-            <p class="flex-1 font-medium text-gray-900 whitespace-pre-wrap break-words">
+            <p class="panel-name">
               {selectedBall.name}
             </p>
           )}
           <button
             onclick={toggleEditing}
-            class="shrink-0 p-1 cursor-pointer text-gray-400 hover:text-gray-700 transition-colors"
+            class="icon-button"
             title={isEditing ? "Done editing" : "Edit task"}
           >
             {isEditing ? <CheckIcon /> : <PencilIcon />}
@@ -195,20 +195,16 @@ export function* TaskPropertiesPanel(
         </div>
 
         {!isEditing && (
-          <div class="flex flex-col gap-1">
-            <p class="text-sm text-gray-700">
+          <div class="panel-summary">
+            <p class="panel-last-bumped">
               Last bumped {formatRelativeTime(selectedBall.lastBumped)}
             </p>
             <p
-              class={
-                overdue
-                  ? "text-sm font-medium text-red-600"
-                  : "text-sm text-gray-500"
-              }
+              class={overdue ? "panel-due is-overdue" : "panel-due"}
             >
               {dueLabel}
             </p>
-            <p class="text-xs text-gray-400">
+            <p class="panel-meta">
               {lastBumpedDate.toLocaleDateString()} &middot;{" "}
               {formatFrequency(selectedBall.frequencyDays)}
             </p>
@@ -216,7 +212,7 @@ export function* TaskPropertiesPanel(
         )}
 
         <button
-          class="px-4 py-2 border-2 cursor-pointer bg-gray-50 border-gray-300 rounded shadow hover:border-gray-400 transition-colors font-medium"
+          class="button"
           onclick={onBump}
         >
           Bump (Reset Timer)
@@ -224,8 +220,8 @@ export function* TaskPropertiesPanel(
 
         {isEditing && (
           <>
-            <div class="flex flex-col gap-2">
-              <label class="text-sm font-medium text-gray-700">
+            <div class="field">
+              <label class="field-label">
                 Last bumped
               </label>
               {isEditingDate ? (
@@ -251,11 +247,11 @@ export function* TaskPropertiesPanel(
                       setTimeout(() => el.focus(), 0);
                     }
                   }}
-                  class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  class="input"
                 />
               ) : (
-                <div class="group flex items-center gap-2">
-                  <p class="text-sm text-gray-600">
+                <div class="date-row">
+                  <p>
                     {lastBumpedDate.toLocaleDateString()} (
                     {formatRelativeTime(selectedBall.lastBumped)})
                   </p>
@@ -266,7 +262,6 @@ export function* TaskPropertiesPanel(
                         draftDate = toDateInputValue(selectedBall.lastBumped);
                       })
                     }
-                    class="opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-gray-600"
                     title="Edit date"
                   >
                     <PencilIcon />
@@ -275,16 +270,16 @@ export function* TaskPropertiesPanel(
               )}
             </div>
 
-            <hr class="border-gray-200" />
+            <hr class="panel-divider" />
 
-            <div class="flex flex-col gap-2">
-              <label class="text-sm font-medium flex items-center gap-2 text-gray-700">
+            <div class="field">
+              <label class="field-label">
                 <span>Frequency</span>
                 <InfoHover
                   text={`How often you expect to do this task. The ball grows to a ${TARGET_BALL_RADIUS}px radius over that period, and keeps growing once it is overdue.`}
                 />
               </label>
-              <div class="flex gap-2">
+              <div class="field-row">
                 <input
                   type="number"
                   step="1"
@@ -292,12 +287,12 @@ export function* TaskPropertiesPanel(
                   value={draftFrequency}
                   oninput={handleFrequencyInput}
                   onblur={handleFrequencyBlur}
-                  class="w-24 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  class="input frequency-amount"
                 />
                 <select
                   value={frequencyUnit}
                   onchange={handleUnitChange}
-                  class="flex-1 px-3 py-2 border border-gray-300 rounded-lg bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  class="input frequency-unit"
                 >
                   {FREQUENCY_UNITS.map((unit) => (
                     <option value={unit} selected={unit === frequencyUnit}>
@@ -308,8 +303,8 @@ export function* TaskPropertiesPanel(
               </div>
             </div>
 
-            <div class="flex flex-col gap-2">
-              <label class="text-sm font-medium text-gray-700">Color</label>
+            <div class="field">
+              <label class="field-label">Color</label>
               <input
                 type="range"
                 min="0"
@@ -319,7 +314,7 @@ export function* TaskPropertiesPanel(
                   const value = parseInt((e.target as HTMLInputElement).value);
                   onUpdate({ hue: value });
                 }}
-                class="w-full h-2 rounded-lg appearance-none cursor-pointer"
+                class="range hue-slider"
                 style={`background: linear-gradient(to right,
                 hsl(0, 75%, 65%),
                 hsl(60, 75%, 65%),
@@ -332,8 +327,8 @@ export function* TaskPropertiesPanel(
               />
             </div>
 
-            <div class="flex flex-col gap-2">
-              <label class="text-sm font-medium text-gray-700">Text Size</label>
+            <div class="field">
+              <label class="field-label">Text Size</label>
               <input
                 type="range"
                 min="50"
@@ -344,12 +339,12 @@ export function* TaskPropertiesPanel(
                     parseInt((e.target as HTMLInputElement).value) / 100;
                   onUpdate({ textScale: value });
                 }}
-                class="w-full"
+                class="range"
               />
             </div>
 
             <button
-              class="px-4 py-2 border-2 cursor-pointer bg-gray-50 border-red-700 text-red-700 rounded shadow hover:border-red-800 transition-colors font-medium mt-auto"
+              class="button button-danger"
               onclick={onDelete}
             >
               Delete Task

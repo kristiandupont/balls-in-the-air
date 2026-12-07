@@ -24,7 +24,7 @@ export function* TaskArena(this: Context) {
 
   for ({} of this) {
     yield (
-      <div class="size-full">
+      <div style="width: 100%; height: 100%;">
         <div
           ref={(el: HTMLDivElement | null) => {
             if (el) {
@@ -39,7 +39,7 @@ export function* TaskArena(this: Context) {
               }
             }
           }}
-          class="size-full"
+          style="width: 100%; height: 100%;"
         >
           <TaskController width={dimensions.width} height={dimensions.height} />
         </div>

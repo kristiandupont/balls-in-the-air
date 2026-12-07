@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc"],
+  "jsPlugins": ["eslint-plugin-crank"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "prefer-const": "error",
+    "no-empty-pattern": "off",
+
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-array-constructor": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-function-type": "error",
+
+    "crank/prefer-refresh-callback": "error",
+    "crank/prefer-props-iterator": "error",
+    "crank/prop-destructuring-consistency": "error",
+    "crank/no-react-event-props": "error",
+    "crank/no-react-props": "error",
+    "crank/no-yield-in-lifecycle-methods": "error",
+    "crank/require-cleanup-for-timers": "error",
+    "crank/no-react-svg-props": "error",
+    "crank/jsx-no-duplicate-props": "error",
+    "crank/no-deprecated-flush": "error",
+    "crank/no-deprecated-special-props": "error"
+  }
+}
