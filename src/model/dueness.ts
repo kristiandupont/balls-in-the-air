@@ -10,8 +10,10 @@ export function dueProgress(ball: Ball, now: number = Date.now()): number {
   return (now - ball.lastBumped) / (ball.frequencyDays * MILLISECONDS_PER_DAY);
 }
 
+// A ball counts as overdue from its due time on, so a timer set for
+// nextDueTime() finds it overdue when it fires
 export function isOverdue(ball: Ball, now: number = Date.now()): boolean {
-  return now > dueTime(ball);
+  return now >= dueTime(ball);
 }
 
 // Positive when overdue, negative while the ball still has time left

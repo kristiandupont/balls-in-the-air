@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "lint": "oxlint --type-aware"
+    "lint": "oxlint --type-aware",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@tsconfig/recommended": "^1.0.10",
@@ -16,7 +17,8 @@
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2",
-    "vite": "^7.1.7"
+    "vite": "^7.1.7",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@b9g/crank": "^0.7.1",
